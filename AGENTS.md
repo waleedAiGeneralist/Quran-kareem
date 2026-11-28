@@ -8,7 +8,7 @@ A static website of the Quran Kareem for **Mujtaba Online Quran Academy** (مج�
 
 - Live site: https://waleedaigeneralist.github.io/Quran-kareem/
 - Hosting: GitHub Pages, deploy from branch `main`, folder `/` (root). An empty `.nojekyll` file is at the repo root so Pages serves the files as-is.
-- Android: the same site is wrapped as an offline APK. The published build is [Quran Kareem Android App v1.0](https://github.com/waleedAiGeneralist/Quran-kareem/releases/tag/v1.0): https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v1.0/QuranKareem-v1.apk. The APK is built from a **copy** of the site, not from this git tree directly. Inside the app, `assets/v4.js` detects `appassets.androidplatform.net`, adds `html.qk-app`, hides `.web-only`, and sends Islamic Knowledge pages back to `index.html`.
+- Android: the same site is wrapped as an offline APK. The published build is [Quran Kareem Android App v2.0](https://github.com/waleedAiGeneralist/Quran-kareem/releases/tag/v2.0): https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v2.0/QuranKareem-v2.apk. The previous release, v1.0, remains at https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v1.0/QuranKareem-v1.apk. The APK is built from a **copy** of the site, not from this git tree directly. Inside the app, `assets/v4.js` detects `appassets.androidplatform.net`, adds `html.qk-app`, hides `.web-only`, and sends Islamic Knowledge pages back to `index.html`. v2.0 is signed with the same key as v1.0, so it installs as an update.
 
 There is no build step and no package manager. Pages are hand-written HTML, CSS, and JS.
 
@@ -52,7 +52,7 @@ Other important files:
 3. **Keep the Content-Security-Policy.** The policy on each page is `default-src 'self'`, with `script-src 'self'` and the two Google Fonts hosts already listed (`https://fonts.googleapis.com` for styles, `https://fonts.gstatic.com` for font files). Do not add inline scripts, other CDNs, analytics, or trackers. New behaviour goes in an external file under `assets/`.
 4. **Every page keeps `translate="no"` and `class="notranslate"`** so the browser does not auto-translate the Quran.
 5. **Bump `?v=NN` on each release** on every page and asset reference, except `qaida.html`. The current value is **53**. A docs-only commit does not need a bump.
-6. **Islamic Knowledge is website only.** That is `islamic-knowledge.html`, `ik-bahishti-zewar.html`, `ik-taleem-ul-islam.html`, `img/ik/`, and the `assets/book.js` usage on those pages. Elements with class `web-only` are hidden in the app. Exclude these files from any APK copy. Tajweed is not in this group.
+6. **Islamic Knowledge is website only.** That is `islamic-knowledge.html`, `ik-bahishti-zewar.html`, `ik-taleem-ul-islam.html`, and `img/ik/`. Elements with class `web-only` are hidden in the app. Any APK copy must still omit those pages and `img/ik/`. Keep `assets/book.js` in the APK: Tajweed uses it for the lesson-number bar, and that file has no book images. Tajweed is not website-only.
 7. **Do not add source PDFs or download links** for the books, slides, or mushaf.
 8. **Waqf colouring tints only the stop sign's own ink pixels** (teacher's rule). Never draw circles, boxes, or highlights on Quran words or letters, and never edit the page images. Do not change sign positions or types in `assets/waqf/` without the teacher's approval.
 9. **Check layout before pushing a visual change:** 360px, 390px, and desktop; Urdu RTL; no horizontal scroll; no console errors. Also glance at Arabic and English if the change touches `i18n-x.js`.
@@ -74,12 +74,13 @@ When you finish a change, add a short note under Handoff notes: date, version, w
 
 Open items:
 
-- APK v2 is on hold until the teacher approves the wording. v1.0 is the only published release. Any future APK copy must omit the Islamic Knowledge files.
+- v2.0 is published. Any future APK copy must still omit the Islamic Knowledge files (`islamic-knowledge.html`, `ik-*.html`, `img/ik/`). `assets/book.js` is kept in the APK because Tajweed uses it (it has no book images). v1.0 remains at its original release URL.
 - Para word-box accuracy is about 93%. Report para pages that look off; do not silently rewrite `assets/qw/`.
 - Most `nm-*.html` pages and `daily-duas.html` are still slide images, so the word highlighter does not run there. `nm-eid.html` is the exception: it loads `hl.js` and also shows `img/namaz/eid-chart.webp`.
 
 Version history on `main` (newest first):
 
+- 2026-11-28, APK v2.0: original page quality (mushaf JPEGs unchanged), Islamic Knowledge excluded, `book.js` kept for Tajweed. versionCode 2, signed with the same key as v1. Download: https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v2.0/QuranKareem-v2.apk
 - 2026-11-27, v5.3: Waqf stop-sign colouring on para pages (`assets/waqf.js`, `assets/waqf.css`, `assets/waqf/para-01.js`–`30.js`, `x_wq_*` keys in `i18n-x.js`). Toggle, off by default. It tints only the sign's own ink pixels and never draws on Quran words (teacher's rule). Cache `?v=53`. `qaida.html` and page images untouched.
 - 2026-11-26, v5.2 (`4ff53e5`): Tajweed Course section, 49 lesson cards, `assets/tj.js`, cache `?v=52`. `qaida.html` untouched.
 - 2026-11-26, v5.1 (`a94b35f`): Islamic Knowledge (Bahishti Zewar 475 pages, Taleem ul Islam 231 pages). Website only. `?v=51`.

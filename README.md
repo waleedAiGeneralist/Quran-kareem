@@ -36,9 +36,11 @@ Then open http://127.0.0.1:8000/ . Paths are relative, so the site also opens if
 
 ## Android app
 
-The offline app is built from a copy of this site. The published release is v1.0:
+The offline app is built from a copy of this site. The published release is v2.0:
 
-https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v1.0/QuranKareem-v1.apk
+https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v2.0/QuranKareem-v2.apk
+
+v1.0 remains available at https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v1.0/QuranKareem-v1.apk
 
 Islamic Knowledge is not part of the app. See `AGENTS.md` before making a new APK copy.
 
