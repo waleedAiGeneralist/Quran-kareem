@@ -8,7 +8,7 @@ A static website of the Quran Kareem for **Mujtaba Online Quran Academy** (مج�
 
 - Live site: https://waleedaigeneralist.github.io/Quran-kareem/
 - Hosting: GitHub Pages, deploy from branch `main`, folder `/` (root). An empty `.nojekyll` file is at the repo root so Pages serves the files as-is.
-- Android: the same site is wrapped as an offline APK. The published build is [Quran Kareem Android App v2.0](https://github.com/waleedAiGeneralist/Quran-kareem/releases/tag/v2.0): https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v2.0/QuranKareem-v2.apk. The previous release, v1.0, remains at https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v1.0/QuranKareem-v1.apk. The APK is built from a **copy** of the site, not from this git tree directly. Inside the app, `assets/v4.js` detects `appassets.androidplatform.net`, adds `html.qk-app`, hides `.web-only`, and sends Islamic Knowledge pages back to `index.html`. v2.0 is signed with the same key as v1.0, so it installs as an update.
+- Android: the same site is wrapped as an offline APK. The published build is [Quran Kareem Android App v2.0.1](https://github.com/waleedAiGeneralist/Quran-kareem/releases/tag/v2.0.1): https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v2.0.1/QuranKareem-v2.0.1.apk. v2.0 does not install on phones; do not send that file. The previous release, v1.0, remains at https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v1.0/QuranKareem-v1.apk. The APK is built from a **copy** of the site, not from this git tree directly. Inside the app, `assets/v4.js` detects `appassets.androidplatform.net`, adds `html.qk-app`, hides `.web-only`, and sends Islamic Knowledge pages back to `index.html`. v2.0.1 is signed with the same key as v1.0 (versionCode 2), so it installs as an update.
 
 There is no build step and no package manager. Pages are hand-written HTML, CSS, and JS.
 
@@ -74,12 +74,13 @@ When you finish a change, add a short note under Handoff notes: date, version, w
 
 Open items:
 
-- v2.0 is published. Any future APK copy must still omit the Islamic Knowledge files (`islamic-knowledge.html`, `ik-*.html`, `img/ik/`). `assets/book.js` is kept in the APK because Tajweed uses it (it has no book images). v1.0 remains at its original release URL.
+- v2.0.1 is the published installable APK. v2.0 does not install on phones. Any future APK copy must still omit the Islamic Knowledge files (`islamic-knowledge.html`, `ik-*.html`, `img/ik/`). `assets/book.js` is kept in the APK because Tajweed uses it (it has no book images). v1.0 remains at its original release URL.
 - Para word-box accuracy is about 93%. Report para pages that look off; do not silently rewrite `assets/qw/`.
 - Most `nm-*.html` pages and `daily-duas.html` are still slide images, so the word highlighter does not run there. `nm-eid.html` is the exception: it loads `hl.js` and also shows `img/namaz/eid-chart.webp`.
 
 Version history on `main` (newest first):
 
+- 2026-11-28, APK v2.0.1: install fix. v2.0 did not install on phones (manifest/`resources.arsc` were packed after the assets, past ~160 MiB). Same content and key as v2.0; those files are now at the start of the APK. versionCode 2, versionName 2.0.1. Download: https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v2.0.1/QuranKareem-v2.0.1.apk
 - 2026-11-28, APK v2.0: original page quality (mushaf JPEGs unchanged), Islamic Knowledge excluded, `book.js` kept for Tajweed. versionCode 2, signed with the same key as v1. Download: https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v2.0/QuranKareem-v2.apk
 - 2026-11-27, v5.3: Waqf stop-sign colouring on para pages (`assets/waqf.js`, `assets/waqf.css`, `assets/waqf/para-01.js`–`30.js`, `x_wq_*` keys in `i18n-x.js`). Toggle, off by default. It tints only the sign's own ink pixels and never draws on Quran words (teacher's rule). Cache `?v=53`. `qaida.html` and page images untouched.
 - 2026-11-26, v5.2 (`4ff53e5`): Tajweed Course section, 49 lesson cards, `assets/tj.js`, cache `?v=52`. `qaida.html` untouched.
