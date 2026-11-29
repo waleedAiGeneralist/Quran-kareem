@@ -1,0 +1,9 @@
+/* v5.5: Qaida pen highlighter — the bar itself comes from parahl.css (.hlbar / .qwbar); these lines only fit it to the Qaida page */
+.qkpenbar{ z-index:1050; }                       /* above the Qaida's side dock (950) and full-screen view (999) */
+.qkpenbar button{ margin:0; }                     /* the Qaida gives every button a 2px margin; without this the bar is wider than a 360px phone */
+@media (max-width:520px){ .qkpenbar{ bottom:calc(70px + env(safe-area-inset-bottom,0px)); } body.has-hlbar{ padding-bottom:140px; } body.has-hlbar #toast{ bottom:calc(136px + env(safe-area-inset-bottom,0px)); } }   /* clear of the 🏠 button */
+body.present .qkpenbar{ bottom:calc(92px + env(safe-area-inset-bottom,0px)); }   /* above the present-mode bar */
+body.qkpen-on #allpages [data-wi]{ cursor:pointer; }
+#allpages [data-wi].qkpen1{ background:#ffe14d !important; box-shadow:0 0 0 3px #ffe14d !important; border-radius:8px; }
+#allpages [data-wi].qkpen2{ background:#ffb3c7 !important; box-shadow:0 0 0 3px #ffb3c7 !important; border-radius:8px; }
+@media print{ #allpages [data-wi].qkpen1, #allpages [data-wi].qkpen2{ background:none !important; box-shadow:none !important; } }
