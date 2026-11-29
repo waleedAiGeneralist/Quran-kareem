@@ -21,7 +21,7 @@ Home tiles in `index.html`, in this order:
 | قرآن کریم | `quran.html` | 30 paras, 114 surahs, page-number search. Surah links look like `para-15.html#s18`. |
 | نورانی قاعدہ | `qaida.html` | Mujtaba Qaida. Do not edit. |
 | چھ کلمے | `kalimas.html` | Six kalimas. Images in `img/kalima/`. |
-| نماز و وضو | `namaz-wudu.html` | Hub. Subpages `nm-azan.html`, `nm-book.html`, `nm-duas.html`, `nm-eid.html`, `nm-iman.html`, `nm-janaza.html`, `nm-roza.html`, `nm-tareeqa.html`, `nm-text.html`, `nm-wudu.html`. Images in `img/namaz/` and `img/wudu/`. |
+| نماز و وضو | `namaz-wudu.html` | Hub. Subpages `nm-azan.html`, `nm-book.html`, `nm-duas.html`, `nm-eid.html`, `nm-iman.html`, `nm-janaza.html`, `nm-roza.html`, `nm-tareeqa.html`, `nm-text.html`, `nm-wudu.html`. Since v5.4 all subpages are **typed text** inside `div.nmtx` (word highlighter runs). Only posture and wudu-step drawings remain, in `img/namaz/fig/`. The old slide and page scans in `img/namaz/` (a-, b-, c-, jz-, eid-chart) and `img/wudu/` are no longer referenced. |
 | اسماء الحسنیٰ | `asma-ul-husna.html` | Images in `img/asma/`. |
 | اسماء النبی ﷺ | `asma-un-nabi.html` | Text, not the old `img/nabi/` scans (those were removed). |
 | روزمرہ دعائیں | `daily-duas.html` | 41 dua cards, still images in `img/duas/`. |
@@ -34,7 +34,7 @@ Other important files:
 
 - `para-01.html` … `para-30.html` — one para each. Mushaf scans are `pages/001.jpg` … `pages/549.jpg` (001 is the cover).
 - `assets/qw/para-01.js` … `para-30.js` — word-box data for the para highlighter.
-- `assets/hl.js` — word highlighter on text pages (1–4 words). `assets/parahl.js` plus `assets/parahl.css` — the same idea on para pages, including Bismillah and headers.
+- `assets/hl.js` — word highlighter on text pages (1–4 words). Its roots include `.nmtx` (Namaz pages). Text inside `[data-i18n]` or `.nohl` is not wrapped. `assets/parahl.js` plus `assets/parahl.css` — the same idea on para pages, including Bismillah and headers.
 - `assets/i18n.js` and `assets/i18n-x.js` — Urdu, Arabic, and English. Only interface strings change; Quran text does not.
 - `assets/pagego.js` and `assets/pagego.css` — page or lesson search (Quran pages, book mode, Tajweed lessons 1–49).
 - `assets/totop.js` and `assets/totop.css` — back-to-top button.
@@ -51,11 +51,12 @@ Other important files:
 2. **Do not modify `qaida.html`.** The Mujtaba Qaida design stays as it is, including its lack of a `?v=` cache-buster.
 3. **Keep the Content-Security-Policy.** The policy on each page is `default-src 'self'`, with `script-src 'self'` and the two Google Fonts hosts already listed (`https://fonts.googleapis.com` for styles, `https://fonts.gstatic.com` for font files). Do not add inline scripts, other CDNs, analytics, or trackers. New behaviour goes in an external file under `assets/`.
 4. **Every page keeps `translate="no"` and `class="notranslate"`** so the browser does not auto-translate the Quran.
-5. **Bump `?v=NN` on each release** on every page and asset reference, except `qaida.html`. The current value is **53**. A docs-only commit does not need a bump.
+5. **Bump `?v=NN` on each release** on every page and asset reference, except `qaida.html`. The current value is **54**. A docs-only commit does not need a bump.
 6. **Islamic Knowledge is website only.** That is `islamic-knowledge.html`, `ik-bahishti-zewar.html`, `ik-taleem-ul-islam.html`, and `img/ik/`. Elements with class `web-only` are hidden in the app. Any APK copy must still omit those pages and `img/ik/`. Keep `assets/book.js` in the APK: Tajweed uses it for the lesson-number bar, and that file has no book images. Tajweed is not website-only.
 7. **Do not add source PDFs or download links** for the books, slides, or mushaf.
 8. **Waqf colouring tints only the stop sign's own ink pixels** (teacher's rule). Never draw circles, boxes, or highlights on Quran words or letters, and never edit the page images. Do not change sign positions or types in `assets/waqf/` without the teacher's approval.
-9. **Check layout before pushing a visual change:** 360px, 390px, and desktop; Urdu RTL; no horizontal scroll; no console errors. Also glance at Arabic and English if the change touches `i18n-x.js`.
+9. **Namaz typed text follows the academy images word for word.** Where the image differs from the hadith or Quran source, the image wins and the difference is listed for the teacher. Tajweed colour spans (`.tjh` green, `.tjr` red, `.tjq` blue, `.tjm` magenta) copy the slide colours; do not remove or recolour them.
+10. **Check layout before pushing a visual change:** 360px, 390px, and desktop; Urdu RTL; no horizontal scroll; no console errors. Also glance at Arabic and English if the change touches `i18n-x.js`.
 
 ## Workflow
 
@@ -76,10 +77,11 @@ Open items:
 
 - v2.0.1 is the published installable APK. v2.0 does not install on phones. Any future APK copy must still omit the Islamic Knowledge files (`islamic-knowledge.html`, `ik-*.html`, `img/ik/`). `assets/book.js` is kept in the APK because Tajweed uses it (it has no book images). v1.0 remains at its original release URL.
 - Para word-box accuracy is about 93%. Report para pages that look off; do not silently rewrite `assets/qw/`.
-- Most `nm-*.html` pages and `daily-duas.html` are still slide images, so the word highlighter does not run there. `nm-eid.html` is the exception: it loads `hl.js` and also shows `img/namaz/eid-chart.webp`.
+- `daily-duas.html` is still slide images, so the word highlighter does not run there. The Namaz pages became text in v5.4. Open teacher questions are in the v5.4 audit (image-vs-source differences, slide typos kept verbatim, one dua with no online source).
 
 Version history on `main` (newest first):
 
+- 2026-11-29, v5.4: The Namaz & Wudu section (`nm-*.html`, 10 pages) is typed text instead of images, so the word highlighter works there. Arabic uses Indo-Pak tashkeel and the tajweed colour spans; Urdu and English are word for word from the academy images. Each recitation was checked against quran.com and sunnah.com or reputable Urdu sites, and the image was followed where they differ. Posture and wudu drawings kept in `img/namaz/fig/`. Also: `hl.js` roots and `[data-i18n]` skip, a v5.4 block in `v4.css`, `x_tj_*` keys in `i18n-x.js`. Cache `?v=54`. `qaida.html` untouched.
 - 2026-11-28, APK v2.0.1: install fix. v2.0 did not install on phones (manifest/`resources.arsc` were packed after the assets, past ~160 MiB). Same content and key as v2.0; those files are now at the start of the APK. versionCode 2, versionName 2.0.1. Download: https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v2.0.1/QuranKareem-v2.0.1.apk
 - 2026-11-28, APK v2.0: original page quality (mushaf JPEGs unchanged), Islamic Knowledge excluded, `book.js` kept for Tajweed. versionCode 2, signed with the same key as v1. Download: https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v2.0/QuranKareem-v2.apk
 - 2026-11-27, v5.3: Waqf stop-sign colouring on para pages (`assets/waqf.js`, `assets/waqf.css`, `assets/waqf/para-01.js`–`30.js`, `x_wq_*` keys in `i18n-x.js`). Toggle, off by default. It tints only the sign's own ink pixels and never draws on Quran words (teacher's rule). Cache `?v=53`. `qaida.html` and page images untouched.

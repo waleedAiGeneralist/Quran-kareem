@@ -325,3 +325,76 @@ html.tj-open, html.tj-open body{ overflow:hidden; }
 .tjlb-img.zoomed{ max-width:none; max-height:none; height:auto; margin:0 auto; cursor:zoom-out; }
 @media (max-width:420px){ .tjb{ min-width:40px; height:42px; padding:0 8px; } .tjb.tjz0{ min-width:52px; } .tjlb-cap{ flex-basis:100%; order:-1; } }
 /* ===== /v5.2 ===== */
+
+/* ===== v5.4: Namaz & Wudu as typed text (word highlighter) ===== */
+.tjr{ color:#d32f2f; } .tjq{ color:#1565c0; } .tjm{ color:#c2185b; }
+[data-theme="dark"] .nmtx .tjh{ color:#43a047; } [data-theme="dark"] .nmtx .tjr{ color:#ef5350; } [data-theme="dark"] .nmtx .tjq{ color:#64b5f6; } [data-theme="dark"] .nmtx .tjm{ color:#f06292; }
+.nmtx{ max-width:900px; margin:0 auto; direction:rtl; text-align:right; color:var(--text); font-family:"Gulzar","Noto Nastaliq Urdu",var(--f-ui); }
+.nmtx .nmpg{ text-align:center; margin:18px 0 8px; font-family:var(--f-ui); font-size:13px; color:var(--muted); scroll-margin-top:90px; }
+.nmtx .nmpg span{ display:inline-block; padding:1px 12px; border:1px dashed var(--border); border-radius:20px; }
+.nmtx .nmh1{ font-family:inherit; font-weight:400; text-align:center; font-size:calc(26px * var(--z)); line-height:2; color:var(--title); margin:12px 0 6px; scroll-margin-top:90px; }
+.nmtx .nmh2{ font-family:inherit; font-weight:400; font-size:calc(21px * var(--z)); line-height:2.1; color:var(--title); margin:14px 0 6px; display:flex; align-items:center; gap:10px; scroll-margin-top:90px; }
+.nmtx .nmh2::before{ content:""; flex:none; width:11px; height:11px; border-radius:3px; transform:rotate(45deg); background:var(--gold-deep); }
+.nmtx .nmh3{ font-family:inherit; font-weight:400; font-size:calc(18px * var(--z)); color:var(--title); margin:8px 0 2px; }
+.nmtx .nmgrp, .nmtx .nmcard{ background:var(--surface); border:1.8px solid var(--gold-deep); border-radius:16px; box-shadow:0 2px 8px rgba(16,29,61,.10); padding:8px 16px 10px; margin:0 0 14px; scroll-margin-top:90px; }
+.nmtx .nmrow + .nmrow{ border-top:1px dotted var(--border); }
+.nmtx .nmar{ font-family:var(--f-kal); font-size:calc(31px * var(--z)); line-height:2.15; color:var(--title); margin:4px 0 0; direction:rtl; text-align:center; font-weight:400; }
+.nmtx .nmar.nmblk{ text-align:center; margin:6px 0; }
+.nmtx .nmlbl{ font-family:"Gulzar",var(--f-ui); font-size:.62em; color:var(--gold-deep); }
+.nmtx .nmur{ font-size:calc(18px * var(--z)); line-height:2.3; margin:0 0 6px; text-align:center; }
+.nmtx .nmnote{ font-size:calc(16px * var(--z)); color:var(--muted); text-align:center; margin:0 0 6px; }
+.nmtx .nmp{ font-size:calc(18.5px * var(--z)); line-height:2.35; margin:0 0 12px; }
+.nmtx .nmli{ font-size:calc(18.5px * var(--z)); line-height:2.2; margin:0 18px 0 0; }
+.nmtx .nmor{ text-align:center; font-size:calc(17px * var(--z)); margin:0; color:var(--muted); }
+.nmtx .nmai{ font-family:var(--f-kal); font-size:1.3em; color:var(--title); }
+.nmtx .nmen{ font-family:var(--f-lat); font-size:calc(15.5px * var(--z)); line-height:1.7; color:var(--text); text-align:left; direction:ltr; margin:0 0 6px; }
+.nmtx .nmcard .nmen{ text-align:center; color:#2e7d32; }
+[data-theme="dark"] .nmtx .nmcard .nmen{ color:#81c784; }
+.nmtx .nmchip{ display:inline-block; background:var(--navy); color:var(--gold); border-radius:8px; padding:0 12px; font-size:calc(17px * var(--z)); line-height:1.9; }
+[data-theme="dark"] .nmtx .nmchip{ background:#2b3d68; }
+.nmtx .nmcard .nmtr{ color:var(--muted); font-size:13px; letter-spacing:.04em; }
+.tjkey{ font-family:var(--f-ui); font-size:14px; text-align:center; margin:0 0 12px; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 12px; }
+.tjkey .tjk{ font-weight:700; }
+/* illustrated method slides */
+.nmtx .nmslide{ background:var(--surface); border:1.8px solid var(--gold-deep); border-radius:16px; box-shadow:0 2px 8px rgba(16,29,61,.10); padding:10px 14px 12px; margin:0 0 16px; scroll-margin-top:90px; }
+.nmtx .nmsh{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+.nmtx .nmsn{ flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:var(--navy); color:var(--gold); font-family:var(--f-ui); font-size:15px; }
+.nmtx .nmstitle{ font-family:var(--f-lat); font-weight:700; font-size:calc(19px * var(--z)); color:#1b7f3b; margin:0; }
+[data-theme="dark"] .nmtx .nmstitle{ color:#81c784; }
+.nmtx .nmsb.hasfig{ display:grid; grid-template-columns:minmax(110px,28%) 1fr; gap:12px; align-items:start; direction:ltr; }
+.nmtx .nmsb.hasfig .nmst{ direction:rtl; min-width:0; }
+.nmtx .nmfigs{ display:flex; flex-direction:column; gap:8px; order:-1; }
+.nmtx .nmfig{ margin:0; background:#fff; border-radius:10px; padding:4px; }
+.nmtx .nmfig img, .nmtx .nmwf img{ width:100%; height:auto; display:block; }
+.nmtx .nmbh{ font-family:var(--f-lat); color:#1b7f3b; font-size:calc(17px * var(--z)); margin:4px 0; text-align:left; }
+.nmtx .nmbp, .nmtx .nmbe{ text-align:justify; }
+.nmtx .nmbe{ font-style:italic; text-align:left; }
+.nmtx .nmred{ color:#d32f2f; } .nmtx .nmgrn{ background:#d9f7dc; } [data-theme="dark"] .nmtx .nmgrn{ background:#1f4a27; }
+/* English wudu chart */
+.nmtx .nmwudu{ text-align:left; font-family:var(--f-lat); background:var(--surface); border:1.8px solid var(--gold-deep); border-radius:16px; padding:8px 16px 12px; margin:0 0 14px; }
+.nmtx .nmwh{ font-family:var(--f-lat); text-align:center; font-size:calc(18px * var(--z)); color:#6a1b9a; margin:10px 0 6px; scroll-margin-top:90px; }
+[data-theme="dark"] .nmtx .nmwh{ color:#ce93d8; }
+.nmtx .nmws, .nmtx .nmwb, .nmtx .nmwp{ font-size:calc(16px * var(--z)); line-height:1.7; padding:6px 0; border-top:1px dotted var(--border); }
+.nmtx .nmws p, .nmtx .nmwb p, .nmtx .nmwp p{ margin:0; display:inline; }
+.nmtx .nmwn{ font-weight:700; margin-inline-end:6px; }
+.nmtx .nmwb::before{ content:"* "; font-weight:700; }
+.nmtx .nmws b, .nmtx .nmwb b, .nmtx .nmwp b{ color:#c62828; font-style:italic; }
+[data-theme="dark"] .nmtx .nmws b, [data-theme="dark"] .nmtx .nmwb b, [data-theme="dark"] .nmtx .nmwp b{ color:#ef9a9a; }
+.nmtx .nmwfs{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; justify-content:center; }
+.nmtx .nmwf{ margin:0; width:calc(120px * var(--z)); max-width:30%; background:#fff; border-radius:6px; }
+/* Eid flow (text version of the chart) */
+.eidtx .eidflow .eflow{ margin:8px 0 4px; }
+.eidtx .eflh{ font-family:inherit; font-weight:400; font-size:calc(19px * var(--z)); color:var(--title); margin:6px 0; text-align:center; background:var(--navy); color:var(--gold); border-radius:10px; }
+.eidtx .efl{ list-style:none; margin:0; padding:0; counter-reset:ef; }
+.eidtx .efl > li{ font-size:calc(18px * var(--z)); line-height:2.2; padding:4px 0; border-top:1px dotted var(--border); text-align:center; }
+.eidtx .efl .nmar{ font-family:var(--f-kal); font-size:1.45em; color:var(--title); }
+.eidtx .efl .efn{ color:var(--muted); }
+.eidtx .efl .efnote{ color:var(--gold-deep); }
+@media (max-width:600px){
+  .nmtx .nmar{ font-size:calc(26px * var(--z)); line-height:2.1; }
+  .nmtx .nmur, .nmtx .nmp, .nmtx .nmli{ font-size:calc(16.5px * var(--z)); }
+  .nmtx .nmgrp, .nmtx .nmcard, .nmtx .nmslide, .nmtx .nmwudu{ padding:6px 10px 8px; }
+  .nmtx .nmsb.hasfig{ grid-template-columns:1fr; gap:6px; }
+  .nmtx .nmfigs{ flex-direction:row; justify-content:center; }
+  .nmtx .nmfig{ max-width:130px; }
+}

@@ -1,14 +1,16 @@
-/* v4.3 / v5.0: لفظ ہائی لائٹر — عربی متن کے الفاظ پر ٹیپ کریں؛ ۱ سے ۴ الفاظ؛ اگلا / پچھلا / صاف۔
+/* v4.3 / v5.0 / v5.4: لفظ ہائی لائٹر — عربی متن کے الفاظ پر ٹیپ کریں؛ ۱ سے ۴ الفاظ؛ اگلا / پچھلا / صاف۔
    متن کے حروف نہیں بدلتے: صرف ٹیکسٹ نوڈز کو <span> میں لپیٹا جاتا ہے۔ */
 (function () {
   "use strict";
-  var SEL = ".kalbox, .nar, .nm-allah, .qv, .nb-open, .rar, .chm, .hdut, .hdent, .eidtx";
+  var SEL = ".kalbox, .nar, .nm-allah, .qv, .nb-open, .rar, .chm, .hdut, .hdent, .eidtx, .nmtx";
   var LETTER = /[\u0621-\u064A\u066E-\u06D3\u06D5\u06FA-\u06FC\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFFA-Za-z]/;
   var roots = document.querySelectorAll("main " + SEL.split(", ").join(", main "));
   if (!roots.length) return;
   var words = [];           // words[i] = [span, span, ...]
   function wrapRoot(root) {
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (t) {
+      /* v5.4: labels translated by i18n.js (data-i18n) and .nohl parts are not wrapped */
+      var p = t.parentNode; return (p && p.closest && p.closest("[data-i18n], .nohl")) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }), nodes = [], n;
     while ((n = walker.nextNode())) nodes.push(n);
     var cur = null;          // spans of the word being built (a word may cross tajweed <span>s)
     function close() { if (cur && cur.ok) words.push(cur.spans); cur = null; }
