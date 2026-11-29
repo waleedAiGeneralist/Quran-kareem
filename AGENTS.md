@@ -34,7 +34,11 @@ Other important files:
 
 - `para-01.html` … `para-30.html` — one para each. Mushaf scans are `pages/001.jpg` … `pages/549.jpg` (001 is the cover).
 - `assets/qw/para-01.js` … `para-30.js` — word-box data for the para highlighter.
-- `assets/qaidapen.js` plus `assets/qaidapen.css` — the pen highlighter on `qaida.html` (v5.5). It shows the same bar as the para pages, styled by `assets/parahl.css`, and marks the Qaida's own `#allpages [data-wi]` letters and words. It is off by default, and while it is off the Qaida's own tap, range and focus features run unchanged.
+- `assets/qaidapen.js` plus `assets/qaidapen.css` — the pen highlighter on `qaida.html` (v5.5, extended in v5.6). It shows the same bar as the para pages, styled by `assets/parahl.css`.
+  - Since v5.6 it works in every reading view: all takhtis (`#allpages`: the `[data-wi]` letters and words plus the Urdu headings and help text) and the duas / six kalimas / namaz & wudu tabs (`#phase2sec`: the Arabic `.p2w` words plus the Urdu or English text).
+  - Plain text is split into `span.qkw` only while the pen is on, and restored exactly when it is turned off.
+  - The games, tests, placement and certificate views are deliberately left alone.
+  - It is off by default, and while it is off the Qaida's own tap, range, focus and «چھپا کر یاد کریں» features run unchanged.
 - `assets/hl.js` — word highlighter on text pages (1–4 words). Its roots include `.nmtx` (Namaz pages). Text inside `[data-i18n]` or `.nohl` is not wrapped. `assets/parahl.js` plus `assets/parahl.css` — the same idea on para pages, including Bismillah and headers.
 - `assets/i18n.js` and `assets/i18n-x.js` — Urdu, Arabic, and English. Only interface strings change; Quran text does not.
 - `assets/pagego.js` and `assets/pagego.css` — page or lesson search (Quran pages, book mode, Tajweed lessons 1–49).
@@ -49,10 +53,10 @@ Other important files:
 ## Hard rules
 
 1. **Do not change Quranic or religious wording.** Arabic, Urdu translations, and lesson text must match the academy source exactly. If something looks wrong, flag it for the teacher. Do not silently “fix” it.
-2. **Do not modify `qaida.html`.** The Mujtaba Qaida design stays as it is, including its lack of a `?v=` cache-buster on its own code. The only approved change (v5.5, client-approved) is the pen highlighter: two `<link>` tags before `</head>` (`assets/parahl.css`, `assets/qaidapen.css`) and one `<script src="assets/qaidapen.js">` before `</body>`, which carry `?v=`. Any other qaida change needs the client's approval.
+2. **Do not modify `qaida.html`.** The Mujtaba Qaida design stays as it is, including its lack of a `?v=` cache-buster on its own code. The only approved change (v5.5, client-approved) is the pen highlighter: two `<link>` tags before `</head>` (`assets/parahl.css`, `assets/qaidapen.css`) and one `<script src="assets/qaidapen.js">` before `</body>`, which carry `?v=` (now `?v=56`). Any other qaida change needs the client's approval.
 3. **Keep the Content-Security-Policy.** The policy on each page is `default-src 'self'`, with `script-src 'self'` and the two Google Fonts hosts already listed (`https://fonts.googleapis.com` for styles, `https://fonts.gstatic.com` for font files). Do not add inline scripts, other CDNs, analytics, or trackers. New behaviour goes in an external file under `assets/`.
 4. **Every page keeps `translate="no"` and `class="notranslate"`** so the browser does not auto-translate the Quran.
-5. **Bump `?v=NN` on each release** on every page and asset reference, except `qaida.html`. The current value is **54** for the shared pages. v5.5 touched only `qaida.html`, and its three new references use `?v=55`; the next site-wide bump should go to **56**. A docs-only commit does not need a bump.
+5. **Bump `?v=NN` on each release** on every page and asset reference, except `qaida.html`. The current value is **54** for the shared pages. v5.5 and v5.6 touched only `qaida.html` and its pen files, and its three references use `?v=56`; the next site-wide bump should go to **57**. A docs-only commit does not need a bump.
 6. **Islamic Knowledge is website only.** That is `islamic-knowledge.html`, `ik-bahishti-zewar.html`, `ik-taleem-ul-islam.html`, and `img/ik/`. Elements with class `web-only` are hidden in the app. Any APK copy must still omit those pages and `img/ik/`. Keep `assets/book.js` in the APK: Tajweed uses it for the lesson-number bar, and that file has no book images. Tajweed is not website-only.
 7. **Do not add source PDFs or download links** for the books, slides, or mushaf.
 8. **Waqf colouring tints only the stop sign's own ink pixels** (teacher's rule). Never draw circles, boxes, or highlights on Quran words or letters, and never edit the page images. Do not change sign positions or types in `assets/waqf/` without the teacher's approval.
@@ -82,6 +86,7 @@ Open items:
 
 Version history on `main` (newest first):
 
+- 2026-11-29, v5.6: The Qaida pen highlighter now works in every reading view: all takhtis, including the Urdu headings and help text, and the duas, six kalimas and namaz & wudu tabs, with Arabic and Urdu/English words. Games, tests, placement and certificate views are left alone. The on/off message wraps on phones. Only `assets/qaidapen.js` and `assets/qaidapen.css` changed, plus the three qaida references bumped to `?v=56`. No Qaida content or design changed.
 - 2026-11-29, v5.5: Pen highlighter on `qaida.html`. It is the same bar as the para pages (🖍️ on/off, 1–4 words, next/previous, clear), off by default. New files are `assets/qaidapen.js` and `assets/qaidapen.css`, and it reuses `assets/parahl.css`. The only change to `qaida.html` is three tags; no Qaida content or design changed. Other pages are untouched and stay at `?v=54`; the new references use `?v=55`.
 - 2026-11-29, v5.4: The Namaz & Wudu section (`nm-*.html`, 10 pages) is typed text instead of images, so the word highlighter works there. Arabic uses Indo-Pak tashkeel and the tajweed colour spans; Urdu and English are word for word from the academy images. Each recitation was checked against quran.com and sunnah.com or reputable Urdu sites, and the image was followed where they differ. Posture and wudu drawings kept in `img/namaz/fig/`. Also: `hl.js` roots and `[data-i18n]` skip, a v5.4 block in `v4.css`, `x_tj_*` keys in `i18n-x.js`. Cache `?v=54`. `qaida.html` untouched.
 - 2026-11-28, APK v2.0.1: install fix. v2.0 did not install on phones (manifest/`resources.arsc` were packed after the assets, past ~160 MiB). Same content and key as v2.0; those files are now at the start of the APK. versionCode 2, versionName 2.0.1. Download: https://github.com/waleedAiGeneralist/Quran-kareem/releases/download/v2.0.1/QuranKareem-v2.0.1.apk
