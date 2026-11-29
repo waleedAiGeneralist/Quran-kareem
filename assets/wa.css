@@ -1,0 +1,19 @@
+/* v5.7 two WhatsApp numbers: header picker + footer chips */
+.wa-pick{ position:relative; flex:none; }
+.wa-pick > summary{ list-style:none; cursor:pointer; -webkit-user-select:none; user-select:none; }
+.wa-pick > summary::-webkit-details-marker{ display:none; }
+.wa-pick > summary::marker{ content:""; }
+.wa-pick .wa-car{ font-size:11px; line-height:1; margin-inline-start:-2px; }
+.wa-pick[open] > summary{ box-shadow:0 0 0 3px rgba(37,211,102,.45); }
+.wa-menu{ position:absolute; z-index:80; top:calc(100% + 8px); inset-inline-end:0; min-width:206px; padding:8px; border-radius:16px;
+  background:var(--surface,#fff); border:1.8px solid var(--gold-deep,#c9a227); box-shadow:0 10px 28px rgba(0,0,0,.28);
+  display:flex; flex-direction:column; gap:6px; direction:ltr; }
+.wa-menu a{ display:flex; align-items:center; gap:10px; min-height:46px; padding:0 14px; border-radius:12px; text-decoration:none;
+  background:#e8f8ef; color:#05351a; font:600 16px/1.2 "Inter","Noto Naskh Arabic",sans-serif; white-space:nowrap; }
+.wa-menu a:hover, .wa-menu a:focus-visible{ background:#c9f0da; }
+.wa-menu svg{ width:20px; height:20px; fill:#128c4a; flex:none; }
+[data-theme="dark"] .wa-menu a{ background:#173a2a; color:#d8f7e6; }
+[data-theme="dark"] .wa-menu a:hover{ background:#1e4d37; }
+[data-theme="dark"] .wa-menu svg{ fill:#5fd99a; }
+@media (max-width:760px){ .wa-pick .wa-car{ display:none; } }
+@media print{ .wa-menu{ display:none !important; } }

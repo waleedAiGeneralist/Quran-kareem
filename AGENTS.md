@@ -19,12 +19,12 @@ Home tiles in `index.html`, in this order:
 | Tile | Page | Notes |
 | --- | --- | --- |
 | قرآن کریم | `quran.html` | 30 paras, 114 surahs, page-number search. Surah links look like `para-15.html#s18`. |
-| نورانی قاعدہ | `qaida.html` | Mujtaba Qaida. Do not edit, except for the v5.5 pen-highlighter hook (three tags). |
+| نورانی قاعدہ | `qaida.html` | Mujtaba Qaida. Do not edit, except for the v5.5 pen-highlighter hook (three tags) and the v5.7 second WhatsApp number (footer, `footerHtml`, `repContact`, and the matching CSP hash). |
 | چھ کلمے | `kalimas.html` | Six kalimas. Images in `img/kalima/`. |
 | نماز و وضو | `namaz-wudu.html` | Hub. Subpages `nm-azan.html`, `nm-book.html`, `nm-duas.html`, `nm-eid.html`, `nm-iman.html`, `nm-janaza.html`, `nm-roza.html`, `nm-tareeqa.html`, `nm-text.html`, `nm-wudu.html`. Since v5.4 all subpages are **typed text** inside `div.nmtx` (word highlighter runs). Only posture and wudu-step drawings remain, in `img/namaz/fig/`. The old slide and page scans in `img/namaz/` (a-, b-, c-, jz-, eid-chart) and `img/wudu/` are no longer referenced. |
 | اسماء الحسنیٰ | `asma-ul-husna.html` | Images in `img/asma/`. |
 | اسماء النبی ﷺ | `asma-un-nabi.html` | Text, not the old `img/nabi/` scans (those were removed). |
-| روزمرہ دعائیں | `daily-duas.html` | 41 dua cards, still images in `img/duas/`. |
+| روزمرہ دعائیں | `daily-duas.html` | 41 dua cards. Since v5.7 they are **typed text** (`.chc.duc` cards styled by `assets/duas.css`; word highlighter via `hl.js` on `.chm`, `.hdut`, `.hdent`). Only card 41's three figures remain as images (`img/duas/d41-f1..f3.jpg`). The old card images `img/duas/d-01..d-41.jpg` are no longer referenced (kept for the audit). |
 | رَبَّنَا دعائیں | `rabbana-duas.html` | Images in `img/rabbana/`. |
 | احادیث | `ahadith.html` | Hub. `hadith.html` is 60 ahadith as text. `chalis-hadith.html` is 40 ahadith as text plus English. |
 | تجوید کورس | `tajweed.html` | 49 lessons, `img/tajweed/01.webp`–`49.webp`. A normal section: it shows on the website and in the app. |
@@ -34,6 +34,7 @@ Other important files:
 
 - `para-01.html` … `para-30.html` — one para each. Mushaf scans are `pages/001.jpg` … `pages/549.jpg` (001 is the cover).
 - `assets/qw/para-01.js` … `para-30.js` — word-box data for the para highlighter.
+- `assets/wa.css` plus `assets/wa.js` (v5.7) — the header WhatsApp button is a `<details class="wa-pick">` that opens both numbers (0313 2309729 and 0300 7053112); `wa.js` only closes it on outside tap / Escape and keeps it on screen. The footer shows both numbers as two chips.
 - `assets/qaidapen.js` plus `assets/qaidapen.css` — the pen highlighter on `qaida.html` (v5.5, extended in v5.6). It shows the same bar as the para pages, styled by `assets/parahl.css`.
   - Since v5.6 it works in every reading view: all takhtis (`#allpages`: the `[data-wi]` letters and words plus the Urdu headings and help text) and the duas / six kalimas / namaz & wudu tabs (`#phase2sec`: the Arabic `.p2w` words plus the Urdu or English text).
   - Plain text is split into `span.qkw` only while the pen is on, and restored exactly when it is turned off.
@@ -53,10 +54,10 @@ Other important files:
 ## Hard rules
 
 1. **Do not change Quranic or religious wording.** Arabic, Urdu translations, and lesson text must match the academy source exactly. If something looks wrong, flag it for the teacher. Do not silently “fix” it.
-2. **Do not modify `qaida.html`.** The Mujtaba Qaida design stays as it is, including its lack of a `?v=` cache-buster on its own code. The only approved change (v5.5, client-approved) is the pen highlighter: two `<link>` tags before `</head>` (`assets/parahl.css`, `assets/qaidapen.css`) and one `<script src="assets/qaidapen.js">` before `</body>`, which carry `?v=` (now `?v=56`). Any other qaida change needs the client's approval.
+2. **Do not modify `qaida.html`.** The Mujtaba Qaida design stays as it is, including its lack of a `?v=` cache-buster on its own code. The approved changes are the pen highlighter (v5.5): two `<link>` tags before `</head>` (`assets/parahl.css`, `assets/qaidapen.css`) and one `<script src="assets/qaidapen.js">` before `</body>`, which carry `?v=` (now `?v=56`); and the second WhatsApp number (v5.7, approved by Waleed on 2026-11-29: "Live kar do, Qaida typo bhi 2309729 fix karo") in the footer, `footerHtml` and `repContact`, including the fix of the Urdu `repContact` typo `0313 2309797` → `0313 2309729`. Editing qaida's big inline script changes its sha256, so the matching `'sha256-…'` in qaida's CSP meta must be recomputed in the same commit. Any other qaida change needs the client's approval.
 3. **Keep the Content-Security-Policy.** The policy on each page is `default-src 'self'`, with `script-src 'self'` and the two Google Fonts hosts already listed (`https://fonts.googleapis.com` for styles, `https://fonts.gstatic.com` for font files). Do not add inline scripts, other CDNs, analytics, or trackers. New behaviour goes in an external file under `assets/`.
 4. **Every page keeps `translate="no"` and `class="notranslate"`** so the browser does not auto-translate the Quran.
-5. **Bump `?v=NN` on each release** on every page and asset reference, except `qaida.html`. The current value is **54** for the shared pages. v5.5 and v5.6 touched only `qaida.html` and its pen files, and its three references use `?v=56`; the next site-wide bump should go to **57**. A docs-only commit does not need a bump.
+5. **Bump `?v=NN` on each release** on every page and asset reference, except `qaida.html`. The current value is **57** for the shared pages (v5.7). qaida's three pen references stay at `?v=56`; the next site-wide bump should go to **58**. A docs-only commit does not need a bump.
 6. **Islamic Knowledge is website only.** That is `islamic-knowledge.html`, `ik-bahishti-zewar.html`, `ik-taleem-ul-islam.html`, and `img/ik/`. Elements with class `web-only` are hidden in the app. Any APK copy must still omit those pages and `img/ik/`. Keep `assets/book.js` in the APK: Tajweed uses it for the lesson-number bar, and that file has no book images. Tajweed is not website-only.
 7. **Do not add source PDFs or download links** for the books, slides, or mushaf.
 8. **Waqf colouring tints only the stop sign's own ink pixels** (teacher's rule). Never draw circles, boxes, or highlights on Quran words or letters, and never edit the page images. Do not change sign positions or types in `assets/waqf/` without the teacher's approval.
@@ -82,10 +83,11 @@ Open items:
 
 - v2.0.1 is the published installable APK. v2.0 does not install on phones. Any future APK copy must still omit the Islamic Knowledge files (`islamic-knowledge.html`, `ik-*.html`, `img/ik/`). `assets/book.js` is kept in the APK because Tajweed uses it (it has no book images). v1.0 remains at its original release URL.
 - Para word-box accuracy is about 93%. Report para pages that look off; do not silently rewrite `assets/qw/`.
-- `daily-duas.html` is still slide images, so the word highlighter does not run there. The Namaz pages became text in v5.4. Open teacher questions are in the v5.4 audit (image-vs-source differences, slide typos kept verbatim, one dua with no online source).
+- `daily-duas.html` became typed text in v5.7 (Namaz pages in v5.4). Open teacher questions are in the v5.4 and v5.7 audits (image-vs-source differences, slide typos kept verbatim; v5.7: card 19 wording uncertain, cards 17/19 roles, cards 25/38 English areas).
 
 Version history on `main` (newest first):
 
+- 2026-11-29, v5.7: `daily-duas.html` is typed text (41 cards: Urdu title, Indo-Pak Arabic, Urdu and English word for word from the cards, checked against sunnah.com / quran.com / Urdu sources; image followed where they differ) with the word highlighter and bar (`hl.js`) and `assets/duas.css`; card 41 keeps its three figures. Second WhatsApp number 0300 7053112 added next to 0313 2309729 on every page (header picker `assets/wa.css` + `assets/wa.js`, footer chips) and in `qaida.html` (footer, `footerHtml`, `repContact`, CSP hash); the Urdu `repContact` typo `0313 2309797` is fixed to `0313 2309729`. Approved by Waleed ("Live kar do, Qaida typo bhi 2309729 fix karo"). Cache `?v=57` site-wide except qaida.
 - 2026-11-29, v5.6: The Qaida pen highlighter now works in every reading view: all takhtis, including the Urdu headings and help text, and the duas, six kalimas and namaz & wudu tabs, with Arabic and Urdu/English words. Games, tests, placement and certificate views are left alone. The on/off message wraps on phones. Only `assets/qaidapen.js` and `assets/qaidapen.css` changed, plus the three qaida references bumped to `?v=56`. No Qaida content or design changed.
 - 2026-11-29, v5.5: Pen highlighter on `qaida.html`. It is the same bar as the para pages (🖍️ on/off, 1–4 words, next/previous, clear), off by default. New files are `assets/qaidapen.js` and `assets/qaidapen.css`, and it reuses `assets/parahl.css`. The only change to `qaida.html` is three tags; no Qaida content or design changed. Other pages are untouched and stay at `?v=54`; the new references use `?v=55`.
 - 2026-11-29, v5.4: The Namaz & Wudu section (`nm-*.html`, 10 pages) is typed text instead of images, so the word highlighter works there. Arabic uses Indo-Pak tashkeel and the tajweed colour spans; Urdu and English are word for word from the academy images. Each recitation was checked against quran.com and sunnah.com or reputable Urdu sites, and the image was followed where they differ. Posture and wudu drawings kept in `img/namaz/fig/`. Also: `hl.js` roots and `[data-i18n]` skip, a v5.4 block in `v4.css`, `x_tj_*` keys in `i18n-x.js`. Cache `?v=54`. `qaida.html` untouched.

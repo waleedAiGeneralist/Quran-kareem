@@ -1,0 +1,23 @@
+/* v5.7 daily-duas typed cards (uses .chc/.chm/.chur/.chen from v4.css) */
+.duas .duc .chhead{ font-size:calc(22px * var(--z)); margin:0; }
+.duas .duc .chno{ margin-bottom:-4px; }
+.duas .duc .chm{ text-align:center; font-weight:700; color:var(--title); line-height:2.3; }
+.duas .duc .chur{ text-align:right; }
+.duas .duc .chen .duet{ font-weight:700; color:var(--title); font-size:calc(14px * var(--z)); letter-spacing:.2px; }
+.duas .duc .chen .duit{ font-style:italic; font-weight:600; letter-spacing:0; }
+.duas .duc .chen .duet + .chent:not(.duet){ margin-top:4px; }
+.duas .duc .chen .duya{ display:block; font-family:"Gulzar","Noto Nastaliq Urdu",var(--f-ui); color:var(--muted); line-height:2; direction:rtl; text-align:left; }
+.duas .duc .chen .dupr{ display:inline-block; font-family:"Gulzar","Noto Nastaliq Urdu",var(--f-ui); color:var(--muted); font-size:calc(14px * var(--z)); line-height:1.9; margin-top:2px; }
+.duas .du41 .dulbl{ text-align:center; font-family:"Gulzar","Noto Nastaliq Urdu",var(--f-ui); color:var(--muted); font-size:calc(16px * var(--z)); line-height:2; margin-top:4px; }
+.duas .dusn{ display:flex; align-items:center; gap:14px; border-top:1px dashed var(--border); padding-top:10px; margin-top:8px; }
+.duas .dusn .dufig{ flex:none; width:86px; height:auto; border-radius:12px; border:1px solid var(--border); }
+.duas .dusn .dufig.f1{ width:160px; }
+.duas .dusnt{ flex:1; min-width:0; }
+.duas .dusn .chm{ margin:0 0 2px; }
+.duas .dusn .chm .dunum{ font-family:var(--f-lat); font-size:15px; vertical-align:middle; margin-inline-end:6px; position:static; }
+.duas .dusn .chur{ border-top:0; padding-top:0; text-align:center; }
+.duas .du41 .hdref{ align-self:center; margin-top:10px; }
+@media (max-width:480px){
+  .duas .dusn{ flex-direction:column; gap:6px; }
+  .duas .dusn .dufig{ width:72px; } .duas .dusn .dufig.f1{ width:140px; }
+}
