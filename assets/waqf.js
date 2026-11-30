@@ -30,10 +30,69 @@
     mk("path", { d: w[3], fill: c, "fill-rule": "evenodd" }, grp);
     /* invisible tap area (nothing is drawn) */
     var hit = mk("circle", { cx: w[0], cy: w[1], r: 22, fill: "transparent", class: "wqhit" }, grp);
-    var t = mk("title", {}, hit); t.textContent = meaning(types);
-    hit.addEventListener("click", function (ev) { ev.stopPropagation(); ev.preventDefault(); toast(meaning(types)); });
+    hit.setAttribute("aria-label", meaning(types));
+    /* v6.0: our own bold, highlighted label instead of the browser's small grey tooltip; it sits above the sign's line, not on the word */
+    hit.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "mouse") tipShow(hit, meaning(types), false); });
+    hit.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse" && !tip.sticky) tipHide(); });
+    hit.addEventListener("click", function (ev) { ev.stopPropagation(); ev.preventDefault(); tipShow(hit, meaning(types), true); });
   }
+  var tip = document.createElement("div");
+  tip.id = "wqtip"; tip.className = "wqtip notranslate"; tip.setAttribute("translate", "no"); tip.setAttribute("role", "status"); tip.setAttribute("aria-live", "polite"); tip.hidden = true;
+  document.body.appendChild(tip);
+  function tipHide() { tip.hidden = true; tip.sticky = false; clearTimeout(tip.h); }
+  function tipShow(hit, text, sticky) {
+    tip.textContent = text; tip.hidden = false; tip.sticky = sticky; tip.className = "wqtip notranslate";
+    var r = hit.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight, gap = 11, vw = window.innerWidth, vh = window.innerHeight;
+    var hdr = document.getElementById("hdr"), minTop = (hdr && !document.documentElement.classList.contains("hdr-off") ? hdr.getBoundingClientRect().bottom : 0) + 4;
+    var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+    /* the page's word boxes (screen pixels), so the label can go where it hides the fewest Quran words */
+    var words = [], pgEl = hit.closest ? hit.closest(".pg") : null;
+    if (pgEl && window.QKW) {
+      var pi = +pgEl.id.slice(2), pg = Q.pages[pi], pr = pgEl.getBoundingClientRect(), sx = pr.width / pg.W, sy = pr.height / pg.H;
+      (window.QKW[String(+pg.img)] || []).forEach(function (b) { words.push([pr.left + b[0] * sx, pr.top + b[2] * sy, pr.left + b[1] * sx, pr.top + b[3] * sy]); });
+      var L = window.QKW[String(+pg.img)] || [], fx0 = 1e9, fx1 = -1e9;
+      L.forEach(function (b) { fx0 = Math.min(fx0, b[0]); fx1 = Math.max(fx1, b[1]); });
+      if (fx1 > fx0) (pg.rows || []).forEach(function (row) {               // surah titles and Bismillah rows count as words too
+        if (row.header) words.push([pr.left + fx0 * sx, pr.top + row.y0 * sy, pr.left + fx1 * sx, pr.top + row.y1 * sy]);
+      });
+    }
+    function cover(x, y) { var c = 0; words.forEach(function (b) { var w = Math.min(x + tw, b[2]) - Math.max(x, b[0]), h = Math.min(y + th, b[3]) - Math.max(y, b[1]); if (w > 0 && h > 0) c += w * h; }); return c; }
+    function clampX(x) { return Math.max(8, Math.min(vw - tw - 8, x)); }
+    var C = [], k, sh = [0, -0.35, 0.35, -0.7, 0.7];                      // [left, top, side, extra]; never on the sign itself
+    for (k = 0; k < sh.length; k++) {                                     // above / below, slid sideways to find a gap between words
+      C.push([clampX(cx - tw / 2 + sh[k] * tw), r.top - th - gap, "above", k * 30]);
+      C.push([clampX(cx - tw / 2 + sh[k] * tw), r.bottom + gap, "below", k * 30 + 15]);
+    }
+    for (k = 0; k < 3; k++) {                                             // beside the sign, a little higher or lower
+      var dy = [0, -0.6, 0.6][k] * th;
+      C.push([r.left - tw - gap, cy - th / 2 + dy, "left", 60 + k * 30]); C.push([r.right + gap, cy - th / 2 + dy, "right", 60 + k * 30]);
+    }
+    if (pgEl) {                                                           // wide screens: in the margin next to the page, level with the sign
+      var pr2 = pgEl.getBoundingClientRect();
+      C.push([pr2.left - tw - gap, cy - th / 2, "left", 200]); C.push([pr2.right + gap, cy - th / 2, "right", 200]);
+    }
+    var bar = document.querySelector(".hlbar"), barTop = bar ? bar.getBoundingClientRect().top : vh;
+    C.push([(vw - tw) / 2, Math.min(vh, barTop) - th - 12, "dock", 300]);  // phones: docked above the pen bar (where the old message was) …
+    C.push([(vw - tw) / 2, minTop + 8, "dock", 320]);                     // … or just under the header, if that hides fewer words
+    var best = null;
+    C.forEach(function (c) {
+      if (c[0] < 4 || c[0] + tw > vw - 4 || c[1] < minTop || c[1] + th > vh - 4) return;   // must fit on screen
+      if (c[0] < r.right + 4 && c[0] + tw > r.left - 4 && c[1] < r.bottom + 4 && c[1] + th > r.top - 4) return; // never on the sign
+      var score = cover(c[0], c[1]) + c[3];                                // fewest covered word pixels, then the nearest spot
+      if (!best || score < best[3]) best = [c[0], c[1], c[2], score];
+    });
+    if (!best) best = [clampX(cx - tw / 2), Math.max(minTop, r.bottom + gap), "below", 0];
+    tip.classList.add(best[2]);
+    tip.style.left = Math.round(best[0]) + "px"; tip.style.top = Math.round(best[1]) + "px";
+    if (best[2] === "above" || best[2] === "below") tip.style.setProperty("--ax", Math.round(Math.max(14, Math.min(tw - 14, cx - best[0]))) + "px");
+    else tip.style.setProperty("--ay", Math.round(Math.max(12, Math.min(th - 12, cy - best[1]))) + "px");
+    clearTimeout(tip.h); if (sticky) tip.h = setTimeout(tipHide, 4000);
+  }
+  window.addEventListener("scroll", function () { if (!tip.hidden) tipHide(); }, { passive: true });
+  document.addEventListener("click", function () { if (!tip.hidden) tipHide(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !tip.hidden) tipHide(); });
   function draw() {
+    if (typeof tipHide === "function" && tip) tipHide();
     Array.prototype.forEach.call(document.querySelectorAll("g.qwaqf"), function (g) { g.parentNode.removeChild(g); });
     if (!on) return;
     Q.pages.forEach(function (pg, p) {

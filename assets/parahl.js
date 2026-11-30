@@ -26,13 +26,135 @@
     return g;
   }
   function clearPaint() { Array.prototype.forEach.call(document.querySelectorAll("g.qwhl"), function (g) { g.textContent = ""; }); }
-  function rect(w, second) {
+
+  /* v5.9: the box hugs the whole word — letters AND tashkeel — with room to spare, and its border never
+     touches a letter. (1) fitBox() looks at the scan around the word (same-origin <img> → canvas), takes
+     the ink that belongs to the word (its zabar / zer / shadda / madd too) and pads it. (2) The border is
+     drawn through a mask made from the scan itself (dark ink = hidden), so even where a neighbour's
+     tashkeel reaches into the box, the border stops short of it instead of crossing it. The yellow / pink
+     fill is see-through (multiply), so the letters stay black and sharp. The word data (qw/) is unchanged. */
+  var PAD = 7, cvs = {}, cvsOrder = [];
+  function pixels(p) {
+    if (cvs[p] !== undefined) return cvs[p];
+    var pgEl = document.getElementById("pg" + p), img = pgEl && pgEl.querySelector("img");
+    if (!img) return null;
+    if (!img.complete || !img.naturalWidth) {                             // not loaded yet: plain padding now, the fitted box once it is
+      if (!img.qwWait) { img.qwWait = 1; img.addEventListener("load", function () { img.qwWait = 0; if (start >= 0) paint(false); }); }
+      return null;
+    }
+    var out = false;
+    try {
+      var W0 = Q.pages[p].W, H0 = Q.pages[p].H, c = document.createElement("canvas"); c.width = W0; c.height = H0;
+      var cx = c.getContext("2d"); cx.drawImage(img, 0, 0, W0, H0);
+      out = { w: W0, h: H0, d: cx.getImageData(0, 0, W0, H0).data };
+    } catch (e) { out = false; }                                          // e.g. file:// in an app: plain padding
+    cvs[p] = out; cvsOrder.push(p);
+    if (cvsOrder.length > 3) delete cvs[cvsOrder.shift()];
+    return out;
+  }
+  function fitBox(w) {
+    var X0 = w.x0 - PAD, X1 = w.x1 + PAD, Y0 = w.y0 - 2, Y1 = w.y1 + 2;   // fallback: a little outside the line band
+    var px = pixels(w.p); if (!px) return [X0, Y0, X1, Y1];
+    var rx0 = Math.max(0, Math.round(w.x0) - 14), rx1 = Math.min(px.w, Math.round(w.x1) + 15);
+    var ry0 = Math.max(0, Math.round(w.y0) - 30), ry1 = Math.min(px.h, Math.round(w.y1) + 31);
+    var rw = rx1 - rx0, rh = ry1 - ry0; if (rw < 4 || rh < 4) return [X0, Y0, X1, Y1];
+    var m = new Uint8Array(rw * rh), x, y, i, k, d = px.d;
+    for (y = 0; y < rh; y++) for (x = 0; x < rw; x++) {
+      k = ((ry0 + y) * px.w + rx0 + x) * 4;
+      var r = d[k], g = d[k + 1], b = d[k + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if ((r + g + b) / 3 < 165 || (mx - mn > 100 && mn < 150)) m[y * rw + x] = 1;
+    }
+    var cnt, RR = new Uint8Array(rh), RC = new Uint8Array(rw);             // ruled lines and the page frame are not ink of the word
+    for (y = 0; y < rh; y++) { cnt = 0; for (x = 0; x < rw; x++) cnt += m[y * rw + x]; if (cnt >= rw * 0.85) RR[y] = 1; }
+    for (x = 0; x < rw; x++) { cnt = 0; for (y = 0; y < rh; y++) cnt += m[y * rw + x]; if (cnt >= rh * 0.85) RC[x] = 1; }
+    for (y = 0; y < rh; y++) for (x = 0; x < rw; x++) if (RR[y] || RC[x]) m[y * rw + x] = 0;
+    var lab = new Int32Array(rw * rh), st = [], n = 0, bx0, bx1, by0, by1, sx, sy, np;
+    var ix0 = w.x0, ix1 = w.x1, iy0 = w.y0 + 8, iy1 = w.y1 - 8;
+    for (i = 0; i < rw * rh; i++) {
+      if (!m[i] || lab[i]) continue;
+      n++; lab[i] = n; st.push(i); np = 0; sx = 0; sy = 0; bx0 = 1e9; bx1 = -1; by0 = 1e9; by1 = -1;
+      while (st.length) {
+        var q = st.pop(), qy = (q / rw) | 0, qx = q - qy * rw;
+        np++; sx += qx; sy += qy;
+        if (qx < bx0) bx0 = qx; if (qx > bx1) bx1 = qx; if (qy < by0) by0 = qy; if (qy > by1) by1 = qy;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          var ny = qy + dy, nx = qx + dx; if (nx < 0 || ny < 0 || nx >= rw || ny >= rh) continue;
+          var j = ny * rw + nx; if (m[j] && !lab[j]) { lab[j] = n; st.push(j); }
+        }
+      }
+      var cxm = rx0 + sx / np, cym = ry0 + sy / np;                        // the piece belongs to this word if its centre is in the word's box
+      var flat = by1 - by0 + 1 <= 4 && bx1 - bx0 + 1 >= 18;                // a scrap of a ruled line, not a mark
+      if (np >= 3 && !flat && cxm >= w.x0 && cxm <= w.x1 && cym > w.y0 + 2 && cym < w.y1 - 2) {
+        ix0 = Math.min(ix0, rx0 + bx0); ix1 = Math.max(ix1, rx0 + bx1 + 1);
+        iy0 = Math.min(iy0, ry0 + by0); iy1 = Math.max(iy1, ry0 + by1 + 1);
+      }
+    }
+    // each edge: PAD px out from the word's ink, nudged (3/4..14 px) to a spot with no letter within 3 px
+    function inkH(yy, a, b) { var c = 0, t; yy = Math.round(yy) - ry0; if (yy < 3 || yy >= rh - 3) return 0;
+      for (var xx = Math.max(0, Math.round(a) - rx0); xx < Math.min(rw, Math.round(b) - rx0); xx++) for (t = -3; t <= 3; t++) c += m[(yy + t) * rw + xx]; return c; }
+    function inkV(xx, a, b) { var c = 0, t; xx = Math.round(xx) - rx0; if (xx < 3 || xx >= rw - 3) return 0;
+      for (var yy = Math.max(0, Math.round(a) - ry0); yy < Math.min(rh, Math.round(b) - ry0); yy++) for (t = -3; t <= 3; t++) c += m[yy * rw + xx + t]; return c; }
+    function best(base, dir, f, lo) { var bv = base + dir * PAD, bc = f(bv); if (!bc) return bv;
+      for (var o = lo; o <= 14; o++) { var v = base + dir * o, c = f(v); if (c < bc) { bc = c; bv = v; if (!c) break; } } return bv; }
+    X0 = ix0 - PAD; X1 = ix1 + PAD;
+    Y0 = best(iy0, -1, function (v) { return inkH(v, X0, X1); }, 4);
+    Y1 = best(iy1, 1, function (v) { return inkH(v, X0, X1); }, 4);
+    X0 = best(ix0, -1, function (v) { return inkV(v, Y0, Y1); }, 3);
+    X1 = best(ix1, 1, function (v) { return inkV(v, Y0, Y1); }, 3);
+    // an edge that sits on a ruled line (or the frame) with no letter near it may be drawn there: the mask is opened for it
+    var open = [];
+    function onRule(e, arr, n) { e = Math.round(e); if (e < 3 || e >= n - 3) return false; for (var t = -3; t <= 3; t++) if (arr[e + t]) return true; return false; }
+    if (onRule(Y0 - ry0, RR, rh) && !inkH(Y0, X0, X1)) open.push([X0 - 3, Y0 - 3, X1 + 3, Y0 + 3]);
+    if (onRule(Y1 - ry0, RR, rh) && !inkH(Y1, X0, X1)) open.push([X0 - 3, Y1 - 3, X1 + 3, Y1 + 3]);
+    if (onRule(X0 - rx0, RC, rw) && !inkV(X0, Y0, Y1)) open.push([X0 - 3, Y0 - 3, X0 + 3, Y1 + 3]);
+    if (onRule(X1 - rx0, RC, rw) && !inkV(X1, Y0, Y1)) open.push([X1 - 3, Y0 - 3, X1 + 3, Y1 + 3]);
+    var res = [X0, Y0, X1, Y1]; res.open = open; return res;
+  }
+  var inkFilter = 0;
+  function maskFor(p, box, opens) {                                               // box: area the borders need, in image pixels
+    var pgEl = document.getElementById("pg" + p), svg = pgEl && pgEl.querySelector("svg"), img = pgEl && pgEl.querySelector("img");
+    if (!svg || !img) return null;
+    var defs = svg.querySelector("defs.qwdefs");
+    if (!defs) {
+      var id = ++inkFilter;
+      defs = document.createElementNS(NS, "defs"); defs.setAttribute("class", "qwdefs");
+      defs.innerHTML = '<filter id="qwf' + id + '" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">' +
+        '<feColorMatrix type="matrix" values="0.15 0.5 0.35 0 0 0.15 0.5 0.35 0 0 0.15 0.5 0.35 0 0 0 0 0 0 1"/>' +   // blue-weighted, so pale yellow tajweed tint counts as ink too
+        '<feComponentTransfer><feFuncR type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1"/><feFuncG type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1"/>' +
+        '<feFuncB type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1"/></feComponentTransfer><feMorphology operator="erode" radius="2"/></filter>' +
+        '<mask id="qwm' + id + '" maskUnits="userSpaceOnUse"><image preserveAspectRatio="none" filter="url(#qwf' + id + ')"/></mask>';
+      var im = defs.querySelector("image"), pg = Q.pages[p];
+      im.setAttribute("href", img.getAttribute("src")); im.setAttribute("width", pg.W); im.setAttribute("height", pg.H);
+      defs.setAttribute("data-id", id); svg.insertBefore(defs, svg.firstChild);
+    }
+    var fid = defs.getAttribute("data-id"), f = defs.querySelector("filter"), mk = defs.querySelector("mask");
+    [f, mk].forEach(function (e) { e.setAttribute("x", box[0]); e.setAttribute("y", box[1]); e.setAttribute("width", box[2] - box[0]); e.setAttribute("height", box[3] - box[1]); });
+    Array.prototype.forEach.call(mk.querySelectorAll("rect"), function (r) { mk.removeChild(r); });
+    (opens || []).forEach(function (o) {
+      var r = document.createElementNS(NS, "rect"); r.setAttribute("fill", "#fff");
+      r.setAttribute("x", o[0]); r.setAttribute("y", o[1]); r.setAttribute("width", o[2] - o[0]); r.setAttribute("height", o[3] - o[1]); mk.appendChild(r);
+    });
+    return "url(#qwm" + fid + ")";
+  }
+  function rect(w, second, lines, b) {
     var g = layer(w.p); if (!g) return null;
     var r = document.createElementNS(NS, "rect");
-    r.setAttribute("x", w.x0 - 3); r.setAttribute("y", w.y0 + 3);
-    r.setAttribute("width", Math.max(6, w.x1 - w.x0 + 6)); r.setAttribute("height", Math.max(6, w.y1 - w.y0 - 6));
-    r.setAttribute("rx", 7); r.setAttribute("class", second ? "qw2" : "qw1");
-    g.appendChild(r); return r;
+    r.setAttribute("x", b[0]); r.setAttribute("y", b[1]); r.setAttribute("width", Math.max(6, b[2] - b[0])); r.setAttribute("height", Math.max(6, b[3] - b[1]));
+    r.setAttribute("rx", 9); r.setAttribute("class", second ? "qw2" : "qw1");
+    g.appendChild(r);
+    var e = r.cloneNode(false); e.setAttribute("class", (second ? "qw2" : "qw1") + " qwedge");
+    (lines[w.p] = lines[w.p] || []).push({ el: e, b: b });
+    return r;
+  }
+  function drawEdges(lines) {                                              // borders on top, masked away from the ink
+    Object.keys(lines).forEach(function (p) {
+      var L = lines[p], u = [1e9, 1e9, -1e9, -1e9];
+      var opens = [];
+      L.forEach(function (o) { u = [Math.min(u[0], o.b[0]), Math.min(u[1], o.b[1]), Math.max(u[2], o.b[2]), Math.max(u[3], o.b[3])]; opens = opens.concat(o.b.open || []); });
+      var g = layer(+p), eg = document.createElementNS(NS, "g"); eg.setAttribute("class", "qwln");
+      var mk = maskFor(+p, [u[0] - 8, u[1] - 8, u[2] + 8, u[3] + 8], opens); if (mk) eg.setAttribute("mask", mk);
+      L.forEach(function (o) { eg.appendChild(o.el); }); g.appendChild(eg);
+    });
   }
   function reveal(r) {
     if (!r) return;
@@ -53,8 +175,16 @@
     clearPaint();
     bar.classList.toggle("active", start >= 0);
     if (start < 0) return;
-    var first = null;
-    for (var k = 0; k < mode && start + k < W.length; k++) { var r = rect(W[start + k], k > 0); if (!k) first = r; }
+    var first = null, lines = {}, bx = [], k;
+    for (k = 0; k < mode && start + k < W.length; k++) bx.push(fitBox(W[start + k]));
+    for (k = 1; k < bx.length; k++) {                                      // two marked words side by side: they meet half-way, no overlap
+      var A = W[start + k - 1], B = W[start + k];
+      if (A.p === B.p && A.y0 === B.y0 && bx[k][2] > bx[k - 1][0] - 4) {
+        var mid = (bx[k][2] + bx[k - 1][0]) / 2; bx[k][2] = mid - 2; bx[k - 1][0] = mid + 2;
+      }
+    }
+    for (k = 0; k < bx.length; k++) { var r = rect(W[start + k], k > 0, lines, bx[k]); if (!k) first = r; }
+    drawEdges(lines);
     if (scroll) reveal(first);
   }
   function setOn(v, quiet) {
@@ -143,5 +273,6 @@
   }, true);
   window.QK_QW = { count: W.length, state: function () { return { on: on, mode: mode, start: start, w: start >= 0 ? W[start] : null }; },
                    select: function (i) { if (!on) setOn(true, true); start = i; paint(true); }, go: go,
+                   box: function (i) { var b = fitBox(W[i]); return { b: b.slice(0, 4), open: b.open || [], fitted: !!pixels(W[i].p) }; },   // v5.9: lets a test read the fitted box
                    find: function (img, r) { var p = Q.pages.findIndex(function (pg) { return +pg.img === +img; }); return byPage[p] || []; } };
 })();

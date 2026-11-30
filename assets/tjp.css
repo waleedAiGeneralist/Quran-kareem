@@ -1,0 +1,55 @@
+/* v6.0: Tajweed posters page (tajweed-posters.html) — typed cards that follow the academy's 5 posters */
+.tjp-page main{ max-width:1000px; margin:0 auto; padding:0 12px 24px; }
+.tjp-toc{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:4px auto 14px; }
+.tjp-toc a{ font:600 14px/1 var(--f-lat,"Inter",sans-serif); padding:8px 12px; border-radius:999px; border:1px solid var(--border,#d6dbe8); background:var(--surface,#fff); color:var(--text,#16264e); text-decoration:none; }
+.tjp-toc a:hover{ border-color:var(--gold-deep,#c9a227); }
+.tjps{ display:grid; gap:18px; }
+.tjp{ background:var(--surface,#fff); color:var(--text,#16264e); border:2px solid var(--gold,#e9c766); border-radius:18px; padding:16px 16px 18px; box-shadow:0 4px 14px rgba(16,29,61,.08); scroll-margin-top:90px; }
+.tjp-no{ margin:0; text-align:center; font:700 13px/1 var(--f-lat,"Inter",sans-serif); color:var(--muted,#5b6787); letter-spacing:.5px; }
+.tjp h2{ margin:6px 0 2px; text-align:center; font:800 clamp(22px,4.6vw,32px)/1.25 "Poppins","Inter",sans-serif; color:var(--title,#16264e); }
+.tjp h2 small{ font-size:.55em; font-weight:600; color:var(--muted,#5b6787); }
+.tjp h3{ margin:14px 0 8px; text-align:center; font:700 17px/1.35 "Poppins","Inter",sans-serif; color:var(--title,#16264e); }
+.tjp-ar{ margin:0 0 4px; text-align:center; font:700 clamp(24px,5vw,32px)/1.7 "Scheherazade New","Amiri","Noto Naskh Arabic",serif; color:#0f766e; }
+.tjp-ar small{ font-size:.6em; color:var(--muted,#5b6787); }
+.tjp-ur{ margin:4px auto 8px; max-width:760px; text-align:center; font:400 17px/2.1 "Gulzar","Noto Nastaliq Urdu",serif; color:var(--text,#16264e); }
+.tjp-en{ margin:6px auto; max-width:760px; text-align:center; font:500 16px/1.6 "Inter",sans-serif; }
+.tjp-note{ margin:14px auto 0; max-width:780px; text-align:center; font:500 15px/1.6 "Inter",sans-serif; background:#16264e; color:#fff; border:2px solid var(--gold,#e9c766); border-radius:12px; padding:10px 14px; }
+.tjp-tag{ margin:12px 0 0; text-align:center; font:700 18px/1.6 "Poppins","Scheherazade New",sans-serif; color:#0f766e; }
+.tjp-list{ margin:6px auto; max-width:720px; font:500 15.5px/1.6 "Inter",sans-serif; padding-inline-start:22px; }
+.tja{ font-family:"Scheherazade New","Amiri","Noto Naskh Arabic",serif; font-size:1.3em; font-weight:700; line-height:1; unicode-bidi:isolate; }
+.tja2{ font-family:"Scheherazade New","Amiri",serif; font-size:1.15em; }
+.tjgrid7,.tjgrid3,.tjgrid2,.tjgrid5,.tjgrid6{ display:grid; gap:10px; direction:rtl; }
+.tjgrid7{ display:flex; flex-wrap:wrap; justify-content:center; }
+.tjgrid7 > .tjl{ flex:0 1 calc(25% - 10px); min-width:0; }
+.tjgrid3{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+.tjgrid2{ grid-template-columns:repeat(2,minmax(0,1fr)); max-width:640px; margin:0 auto; }
+.tjgrid5{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+.tjgrid6{ grid-template-columns:repeat(6,minmax(0,1fr)); }
+.tjl{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 8px 12px; border-radius:14px; color:#fff; text-align:center; box-shadow:inset 0 0 0 3px rgba(255,255,255,.35); }
+.tjl-ch{ font:700 clamp(46px,11vw,72px)/1.5 "Scheherazade New","Amiri","Noto Naskh Arabic",serif; text-shadow:0 2px 0 rgba(0,0,0,.18); }
+.tjl-nm{ font:800 18px/1.2 "Poppins","Inter",sans-serif; }
+.tjl-sub{ font:600 13.5px/1.35 "Inter",sans-serif; direction:ltr; }
+.tjl-ex{ font:500 13px/1.5 "Inter",sans-serif; }
+.tjl .tjl-ex{ background:rgba(255,255,255,.88); color:#16264e; border-radius:8px; padding:3px 8px; }
+.c-teal{ background:#13968d; } .c-yellow{ background:#f6c935; color:#1b2440; } .c-orange{ background:#ee7445; } .c-blue{ background:#2f7fc4; }
+.c-purple{ background:#8656c2; } .c-pink{ background:#e2587f; } .c-green{ background:#2a9a5f; } .c-sky{ background:#5fb6e4; color:#10325a; }
+.tjbox{ border-radius:14px; padding:10px 12px; font:500 15px/1.6 "Inter",sans-serif; text-align:left; }
+.tjbox b{ font-size:16.5px; }
+.c-orange-l{ background:#fff1e3; border:2px solid #f0a35c; color:#3d2a12; }
+.c-green-l{ background:#e8f6ec; border:2px solid #4fb36f; color:#123b22; }
+.tjbox .tjl-ex{ display:inline-block; margin-top:4px; }
+[data-theme="dark"] .tjp-ar, [data-theme="dark"] .tjp-tag{ color:#5fd0c3; }
+[data-theme="dark"] .tjp{ box-shadow:none; }
+.tjp-page .backhome{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+@media (max-width:560px){
+  .tjp{ padding:14px 10px 16px; border-radius:16px; }
+  .tjgrid3{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .tjgrid5{ grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+  .tjgrid6{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .tjgrid7{ gap:8px; } .tjgrid7 > .tjl{ flex-basis:calc(50% - 8px); }
+  .tjgrid2.tjtypes{ grid-template-columns:1fr; }
+  .tjl-nm{ font-size:15.5px; } .tjl-sub{ font-size:12.5px; } .tjl-ex{ font-size:12.5px; }
+  .tjp-ur{ font-size:16px; } .tjp-en{ font-size:15px; }
+}
+@media (max-width:360px){ .tjgrid5{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media print{ .tjp{ break-inside:avoid; box-shadow:none; } .tjp-toc{ display:none; } }

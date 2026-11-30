@@ -398,3 +398,8 @@ html.tj-open, html.tj-open body{ overflow:hidden; }
   .nmtx .nmfigs{ flex-direction:row; justify-content:center; }
   .nmtx .nmfig{ max-width:130px; }
 }
+
+/* v6.0: link from the Tajweed course to the Tajweed posters page */
+.tjp-go{ margin:8px 0 0; text-align:center; }
+.tjp-go a{ display:inline-block; padding:9px 18px; border-radius:999px; background:var(--navy,#16264e); color:#fff; border:2px solid var(--gold,#e9c766); font-weight:700; text-decoration:none; box-shadow:0 2px 8px rgba(16,29,61,.18); }
+.tjp-go a:hover{ background:var(--navy-soft,#2c447c); }
