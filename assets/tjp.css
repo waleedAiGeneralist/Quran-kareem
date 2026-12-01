@@ -53,3 +53,42 @@
 }
 @media (max-width:360px){ .tjgrid5{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media print{ .tjp{ break-inside:avoid; box-shadow:none; } .tjp-toc{ display:none; } }
+
+/* v6.1: card 6 (Leen) + Tajweed book (full PDF) */
+.tjleen .tjl-ex{ max-width:260px; }
+.tjbook{ border-color:#0f766e; background:linear-gradient(180deg,#f2fbf9 0%,var(--surface,#fff) 60%); }
+.tjbook h2{ color:#0f766e; }
+.tjbook-in{ display:grid; grid-template-columns:minmax(0,220px) minmax(0,1fr); gap:18px; align-items:center; margin-top:10px; }
+.tjbook-cover{ display:block; border-radius:12px; overflow:hidden; border:3px solid var(--gold,#e9c766); box-shadow:0 6px 18px rgba(16,29,61,.22); }
+.tjbook-cover img{ display:block; width:100%; height:auto; }
+.tjbook-txt{ text-align:center; }
+.tjbook-title{ margin:0; font:800 clamp(22px,4.4vw,30px)/1.2 "Poppins","Inter",sans-serif; color:var(--title,#16264e); }
+.tjbook-sub{ margin:4px 0 8px; font:500 15px/1.4 "Inter",sans-serif; color:var(--muted,#5b6787); }
+.tjbook-desc{ margin:6px auto; max-width:560px; font:400 16px/2 "Gulzar","Noto Nastaliq Urdu",serif; }
+html[lang="en"] .tjbook-desc, html[lang="ar"] .tjbook-desc{ font:500 15px/1.7 "Inter","Noto Naskh Arabic",sans-serif; }
+.tjbook-meta{ margin:4px 0 10px; font:600 13.5px/1.4 "Inter",sans-serif; color:var(--muted,#5b6787); }
+.tjbook-btns{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+.tjbtn{ display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:10px 20px; border-radius:999px; font:700 16px/1.2 "Inter","Gulzar",sans-serif; text-decoration:none; border:2px solid var(--gold,#e9c766); box-shadow:0 3px 10px rgba(16,29,61,.18); }
+.tjbtn-open{ background:#16264e; color:#fff; }
+.tjbtn-open:hover{ background:#2c447c; }
+.tjbtn-dl{ background:#fff; color:#0f766e; border-color:#0f766e; }
+.tjbtn-dl:hover{ background:#e8f6f3; }
+.tjbook-pv-h{ margin:16px 0 8px; text-align:center; font:600 14.5px/1.6 "Inter","Gulzar",sans-serif; color:var(--muted,#5b6787); }
+.tjbook-pv{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.tjbook-pv a{ display:block; text-align:center; text-decoration:none; color:var(--muted,#5b6787); font:600 12.5px/1.6 "Inter",sans-serif; }
+.tjbook-pv img{ display:block; width:100%; height:auto; border-radius:8px; border:1px solid var(--border,#d6dbe8); box-shadow:0 2px 8px rgba(16,29,61,.12); background:#fff; }
+.tjbook-pv a:hover img{ border-color:var(--gold-deep,#c9a227); }
+[data-theme="dark"] .tjbook{ background:var(--surface,#1b2440); }
+[data-theme="dark"] .tjbook h2{ color:#5fd0c3; }
+[data-theme="dark"] .tjbtn-dl{ background:transparent; color:#5fd0c3; border-color:#5fd0c3; }
+@media (max-width:560px){
+  .tjbook-in{ grid-template-columns:1fr; gap:12px; }
+  .tjbook-cover{ max-width:200px; margin:0 auto; }
+  .tjbook-pv{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .tjbtn{ flex:1 1 100%; justify-content:center; }
+}
+@media print{ .tjbook-btns, .tjbook-pv{ display:none; } }
+.tjbook h2{ font-family:"Gulzar","Noto Nastaliq Urdu","Poppins",serif; font-weight:400; font-size:clamp(24px,5vw,32px); line-height:1.8; }
+html[lang="en"] .tjbook h2{ font-family:"Poppins","Inter",sans-serif; font-weight:800; line-height:1.25; }
+html[lang="ar"] .tjbook h2{ font-family:"Noto Naskh Arabic","Scheherazade New",serif; font-weight:700; line-height:1.6; }
+.tjbook-meta{ unicode-bidi:plaintext; }
