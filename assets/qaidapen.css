@@ -1,15 +1,16 @@
+/* v6.3: lighter, translucent pen fills so the letters stay readable */
 /* v5.5 / v5.6: Qaida pen highlighter — the bar itself comes from parahl.css (.hlbar / .qwbar); these lines only fit it to the Qaida page */
 .qkpenbar{ z-index:1050; }                       /* above the Qaida's side dock (950) and full-screen view (999) */
 .qkpenbar button{ margin:0; }                     /* the Qaida gives every button a 2px margin; without this the bar is wider than a 360px phone */
 @media (max-width:520px){ .qkpenbar{ bottom:calc(70px + env(safe-area-inset-bottom,0px)); } body.has-hlbar{ padding-bottom:140px; } body.has-hlbar #toast{ bottom:calc(136px + env(safe-area-inset-bottom,0px)); } }   /* clear of the 🏠 button */
 body.present .qkpenbar{ bottom:calc(92px + env(safe-area-inset-bottom,0px)); }   /* above the present-mode bar */
 body.qkpen-on #allpages [data-wi], body.qkpen-on .p2w, body.qkpen-on .qkw{ cursor:pointer; }
-#allpages [data-wi].qkpen1, .p2w.qkpen1, .qkw.qkpen1{ background:#ffe14d !important; box-shadow:0 0 0 3px #ffe14d !important; border-radius:8px; }
-#allpages [data-wi].qkpen2, .p2w.qkpen2, .qkw.qkpen2{ background:#ffb3c7 !important; box-shadow:0 0 0 3px #ffb3c7 !important; border-radius:8px; }
+#allpages [data-wi].qkpen1, .p2w.qkpen1, .qkw.qkpen1{ background:rgba(255,225,77,.42) !important; box-shadow:0 0 0 3px rgba(255,225,77,.42) !important; border-radius:8px; }
+#allpages [data-wi].qkpen2, .p2w.qkpen2, .qkw.qkpen2{ background:rgba(255,179,199,.40) !important; box-shadow:0 0 0 3px rgba(255,179,199,.40) !important; border-radius:8px; }
 @media print{ .qkpen1, .qkpen2{ background:none !important; box-shadow:none !important; } }
 
 /* v5.6: text words get a tighter mark. In «چھپا کر یاد کریں» a marked word stays blurred, so the teacher can point at it without giving it away. */
-.qkw.qkpen1, .qkw.qkpen2{ border-radius:5px; box-shadow:0 0 0 2px #ffe14d !important; color:#111 !important; }
-.qkw.qkpen2{ box-shadow:0 0 0 2px #ffb3c7 !important; }
+.qkw.qkpen1, .qkw.qkpen2{ border-radius:5px; box-shadow:0 0 0 2px rgba(255,225,77,.42) !important; }
+.qkw.qkpen2{ box-shadow:0 0 0 2px rgba(255,179,199,.40) !important; }
 /* v5.6: the pen's on/off message wraps inside the screen; the Qaida's own short toasts are unchanged */
 #toast.qkpentoast{ white-space:normal; width:max-content; max-width:calc(100vw - 24px); text-align:center; line-height:1.7; }

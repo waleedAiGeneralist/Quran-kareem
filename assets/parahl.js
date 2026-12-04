@@ -52,12 +52,12 @@
     if (cvsOrder.length > 3) delete cvs[cvsOrder.shift()];
     return out;
   }
-  function fitBox(w) {
+  function fitBox0(w) {
     var X0 = w.x0 - PAD, X1 = w.x1 + PAD, Y0 = w.y0 - 2, Y1 = w.y1 + 2;   // fallback: a little outside the line band
-    var px = pixels(w.p); if (!px) return [X0, Y0, X1, Y1];
+    var px = pixels(w.p), fb; if (!px) { fb = [X0, Y0, X1, Y1]; fb.ink = [w.x0, w.y0, w.x1, w.y1]; return fb; }
     var rx0 = Math.max(0, Math.round(w.x0) - 14), rx1 = Math.min(px.w, Math.round(w.x1) + 15);
     var ry0 = Math.max(0, Math.round(w.y0) - 30), ry1 = Math.min(px.h, Math.round(w.y1) + 31);
-    var rw = rx1 - rx0, rh = ry1 - ry0; if (rw < 4 || rh < 4) return [X0, Y0, X1, Y1];
+    var rw = rx1 - rx0, rh = ry1 - ry0; if (rw < 4 || rh < 4) { fb = [X0, Y0, X1, Y1]; fb.ink = [w.x0, w.y0, w.x1, w.y1]; return fb; }
     var m = new Uint8Array(rw * rh), x, y, i, k, d = px.d;
     for (y = 0; y < rh; y++) for (x = 0; x < rw; x++) {
       k = ((ry0 + y) * px.w + rx0 + x) * 4;
@@ -108,7 +108,99 @@
     if (onRule(Y1 - ry0, RR, rh) && !inkH(Y1, X0, X1)) open.push([X0 - 3, Y1 - 3, X1 + 3, Y1 + 3]);
     if (onRule(X0 - rx0, RC, rw) && !inkV(X0, Y0, Y1)) open.push([X0 - 3, Y0 - 3, X0 + 3, Y1 + 3]);
     if (onRule(X1 - rx0, RC, rw) && !inkV(X1, Y0, Y1)) open.push([X1 - 3, Y0 - 3, X1 + 3, Y1 + 3]);
-    var res = [X0, Y0, X1, Y1]; res.open = open; return res;
+    var res = [X0, Y0, X1, Y1]; res.open = open; res.ink = [ix0, iy0, ix1, iy1]; return res;
+  }
+  /* v6.3: a box covers ALL of its own word — letters, harakat, waqf printed on it — and nothing of the
+     neighbouring words. Priority, in this order:
+       1. OWN INK FIRST. The word's data box (qw/) and the ink pieces that belong to it (fitBox0 .ink) are a hard
+          minimum: no edge is ever inside them (data box widened by at most 4 px for ink that sticks out), with a 2 px margin
+          where there is room (1 px where the gap is small, 0 where the neighbour's data box overlaps ours).
+       2. THEN NEIGHBOURS. Past that, an edge goes out to fitBox0's padded edge but never beyond the middle of the gap to
+          the nearest word on the line, nor into a same-line ayah-end marker or an in-gap waqf sign (2 px kept clear when the room
+          allows). Where data boxes overlap, own-word completeness wins and the box may touch the neighbour.
+       3. The outline is drawn on the box edge, outside the word's own ink (see rect()).
+     (The first v6.3 clamps put a 5 px gutter / halfway edge before the own box, so on بعد the د was cut off.) */
+  var MARGIN = 2, EXT = 4, STROKE_INSET = 0;                                   // scan px
+  function waqfOn(p) {                                                         // bboxes of waqf signs on this page; QKWQ is loaded after this file
+    var cache = waqfOn.cache, src, k, arr, j, bb;
+    if (!cache) {
+      cache = waqfOn.cache = {}; src = window.QKWQ || {};
+      function bbox(path) {                                                    // path is "M x y h n v n …" in scan px
+        var x, y, xs = [], ys = [], i = 0, cmd, n, j2, sign, ch;
+        while (i < path.length) {
+          ch = path.charAt(i);
+          if ("Mmlhvz".indexOf(ch) >= 0) {
+            cmd = ch; i++; n = [];
+            while (i < path.length && "Mmlhvz".indexOf(path.charAt(i)) < 0) {
+              j2 = i; if (path.charAt(i) === "-" || path.charAt(i) === "+") i++;
+              while (i < path.length && ((ch = path.charAt(i)) >= "0" && ch <= "9" || ch === ".")) i++;
+              if (i > j2 && path.slice(j2, i) !== "-" && path.slice(j2, i) !== "+") n.push(parseFloat(path.slice(j2, i)));
+              else if (i < path.length && " 	,".indexOf(path.charAt(i)) >= 0) i++;
+              else break;
+            }
+            if (cmd === "M" && n.length >= 2) { x = n[0]; y = n[1]; xs.push(x); ys.push(y); }
+            else if (cmd === "h" && n.length && x != null) { x += n[0]; xs.push(x); }
+            else if (cmd === "v" && n.length && y != null) { y += n[0]; ys.push(y); }
+            else if (cmd === "l" && n.length >= 2 && x != null) { x += n[0]; y += n[1]; xs.push(x); ys.push(y); }
+          } else i++;
+        }
+        return xs.length ? [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)] : null;
+      }
+      for (k in src) {
+        arr = src[k]; cache[k] = [];
+        for (j = 0; j < arr.length; j++) { bb = bbox(arr[j][3]); if (bb) cache[k].push(bb); }
+      }
+    }
+    return cache[String(Q.pages[p].img)] || [];
+  }
+  function limits(w) {
+    var ids = byPage[w.p] || [], Lw = -1e9, Rw = 1e9, Lm = -1e9, Rm = 1e9, h = w.y1 - w.y0, cw = (w.x0 + w.x1) / 2, i, o, ov;
+    function consider(a, b, mark) {                                            // mark: ayah-end / in-gap waqf — padded 2 px (recorded size can be tight)
+      if (mark) { a -= 2; b += 2; if (b < cw) { if (b > Lm) Lm = b; } else if (a > cw) { if (a < Rm) Rm = a; } }
+      else { if ((a + b) / 2 < cw) { if (b > Lw) Lw = b; } else { if (a < Rw) Rw = a; } }
+    }
+    for (i = 0; i < ids.length; i++) {
+      o = W[ids[i]]; if (o === w) continue;
+      ov = Math.min(w.y1, o.y1) - Math.max(w.y0, o.y0); if (ov < h * 0.5) continue;
+      consider(o.x0, o.x1, false);
+    }
+    var rows = Q.pages[w.p].rows || [], rr, mi, mk;
+    for (i = 0; i < rows.length; i++) {
+      rr = rows[i]; ov = Math.min(w.y1, rr.y1) - Math.max(w.y0, rr.y0); if (rr.header || ov < h * 0.5) continue;
+      for (mi = 0; mi < (rr.markers || []).length; mi++) {
+        mk = rr.markers[mi]; consider(mk[0] - mk[1] / 2, mk[0] + mk[1] / 2, true);
+      }
+    }
+    var wq = waqfOn(w.p);
+    for (i = 0; i < wq.length; i++) {                                          // only signs in the gap, not a waqf printed on this word
+      o = wq[i]; ov = Math.min(w.y1, o[3]) - Math.max(w.y0, o[2]); if (ov < 3) continue;
+      var mid = (o[0] + o[2]) / 2, ovx = Math.min(w.x1, o[2]) - Math.max(w.x0, o[0]);
+      if (mid >= w.x0 && mid <= w.x1 && ovx > (o[2] - o[0]) * 0.5) continue;
+      consider(o[0], o[2], true);
+    }
+    return { Lw: Lw, Rw: Rw, Lm: Lm, Rm: Rm };
+  }
+  function fitBox(w) {
+    var b = fitBox0(w), L = limits(w), open = b.open || [], ink = b.ink || [w.x0, w.y0, w.x1, w.y1];
+    // own extent = data box widened for ink that sticks out (max EXT px), but never into the gap's far half or a marker / waqf
+    var capL = Math.min(w.x0, Math.max(w.x0 - EXT, L.Lw > -1e8 ? (L.Lw >= w.x0 ? w.x0 : (L.Lw + w.x0) / 2) : -1e9, L.Lm));
+    var capR = Math.max(w.x1, Math.min(w.x1 + EXT, L.Rw < 1e8 ? (L.Rw <= w.x1 ? w.x1 : (L.Rw + w.x1) / 2) : 1e9, L.Rm));
+    var own0 = Math.max(Math.min(w.x0, ink[0]), capL), own1 = Math.min(Math.max(w.x1, ink[2]), capR);
+    // left side: how far out may the edge go?
+    var bound = -1e9, room = true, m;
+    if (L.Lw > -1e8) bound = L.Lw >= own0 ? own0 : (L.Lw + own0) / 2;           // middle of the gap (own data box wins on overlap)
+    if (L.Lm > -1e8 && L.Lm + 0.5 > bound) bound = Math.min(L.Lm + 0.5, own0);   // marker / in-gap waqf (already padded 2 px)
+    var lo = Math.max(b[0], bound);
+    m = Math.min(MARGIN, Math.max(0, own0 - bound)); lo = Math.min(lo, own0 - m);  // 2 px margin only as far as the room to the neighbour allows; never inside own ink
+    // right side
+    bound = 1e9;
+    if (L.Rw < 1e8) bound = L.Rw <= own1 ? own1 : (L.Rw + own1) / 2;
+    if (L.Rm < 1e8 && L.Rm - 0.5 < bound) bound = Math.max(L.Rm - 0.5, own1);
+    var hi = Math.min(b[2], bound);
+    m = Math.min(MARGIN, Math.max(0, bound - own1)); hi = Math.max(hi, own1 + m);
+    // up / down: fitBox0 already places those edges off the letters; keep them outside the data box and the ink
+    var top = Math.min(b[1], w.y0, ink[1]), bot = Math.max(b[3], w.y1, ink[3]);
+    var r = [lo, top, hi, bot]; r.open = open; r.own = [own0, own1]; return r;
   }
   var inkFilter = 0;
   function maskFor(p, box, opens) {                                               // box: area the borders need, in image pixels
@@ -121,7 +213,7 @@
       defs.innerHTML = '<filter id="qwf' + id + '" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">' +
         '<feColorMatrix type="matrix" values="0.15 0.5 0.35 0 0 0.15 0.5 0.35 0 0 0.15 0.5 0.35 0 0 0 0 0 0 1"/>' +   // blue-weighted, so pale yellow tajweed tint counts as ink too
         '<feComponentTransfer><feFuncR type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1"/><feFuncG type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1"/>' +
-        '<feFuncB type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1"/></feComponentTransfer><feMorphology operator="erode" radius="2"/></filter>' +
+        '<feFuncB type="discrete" tableValues="0 0 0 0 0 0 0 0 0 1"/></feComponentTransfer><feMorphology operator="erode" radius="1"/></filter>' +
         '<mask id="qwm' + id + '" maskUnits="userSpaceOnUse"><image preserveAspectRatio="none" filter="url(#qwf' + id + ')"/></mask>';
       var im = defs.querySelector("image"), pg = Q.pages[p];
       im.setAttribute("href", img.getAttribute("src")); im.setAttribute("width", pg.W); im.setAttribute("height", pg.H);
@@ -143,6 +235,9 @@
     r.setAttribute("rx", 9); r.setAttribute("class", second ? "qw2" : "qw1");
     g.appendChild(r);
     var e = r.cloneNode(false); e.setAttribute("class", (second ? "qw2" : "qw1") + " qwedge");
+    e.setAttribute("x", b[0] + STROKE_INSET); e.setAttribute("y", b[1] + STROKE_INSET);
+    e.setAttribute("width", Math.max(4, (b[2] - b[0]) - 2 * STROKE_INSET));
+    e.setAttribute("height", Math.max(4, (b[3] - b[1]) - 2 * STROKE_INSET));
     (lines[w.p] = lines[w.p] || []).push({ el: e, b: b });
     return r;
   }
@@ -177,10 +272,11 @@
     if (start < 0) return;
     var first = null, lines = {}, bx = [], k;
     for (k = 0; k < mode && start + k < W.length; k++) bx.push(fitBox(W[start + k]));
-    for (k = 1; k < bx.length; k++) {                                      // two marked words side by side: they meet half-way, no overlap
+    for (k = 1; k < bx.length; k++) {                                      // two marked words side by side: they meet half-way, no overlap — but never cutting into either word's own ink
       var A = W[start + k - 1], B = W[start + k];
-      if (A.p === B.p && A.y0 === B.y0 && bx[k][2] > bx[k - 1][0] - 4) {
-        var mid = (bx[k][2] + bx[k - 1][0]) / 2; bx[k][2] = mid - 2; bx[k - 1][0] = mid + 2;
+      if (A.p === B.p && A.y0 === B.y0 && bx[k][2] > bx[k - 1][0] - 2) {
+        var mid = (bx[k][2] + bx[k - 1][0]) / 2;
+        bx[k][2] = Math.max(mid - 1, bx[k].own[1]); bx[k - 1][0] = Math.min(mid + 1, bx[k - 1].own[0]);
       }
     }
     for (k = 0; k < bx.length; k++) { var r = rect(W[start + k], k > 0, lines, bx[k]); if (!k) first = r; }
