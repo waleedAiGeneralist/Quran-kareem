@@ -183,12 +183,12 @@ details.orig{ margin:16px 0 0; }
 /* ===== v4.3 ===== */
 /* word highlighter — background/box-shadow only (no padding) so Arabic letters stay joined */
 .hl-root .hlw.w{ cursor:pointer; border-radius:6px; -webkit-tap-highlight-color:transparent; transition:background-color .12s; }
-.hl-root .hlw.w:hover{ background:rgba(255,214,10,.28); }
+.hl-root .hlw.w:hover{ background:rgba(255,214,10,.36); }
 /* v6.3: translucent fills; do not force color so tajweed ink stays */
-.hl-root .hlw.on{ background:rgba(255,225,77,.42); box-shadow:0 0 0 3px rgba(255,225,77,.42); }
-.hl-root .hlw.on2{ background:rgba(255,179,199,.40); box-shadow:0 0 0 3px rgba(255,179,199,.40); }
-[data-theme="dark"] .hl-root .hlw.on{ background:rgba(255,214,10,.40); box-shadow:0 0 0 3px rgba(255,214,10,.40); }
-[data-theme="dark"] .hl-root .hlw.on2{ background:rgba(255,143,171,.40); box-shadow:0 0 0 3px rgba(255,143,171,.40); }
+.hl-root .hlw.on{ background:rgba(255,210,40,.63); box-shadow:0 0 0 3px rgba(255,210,40,.63); }
+.hl-root .hlw.on2{ background:rgba(255,135,180,.62); box-shadow:0 0 0 3px rgba(255,135,180,.62); }
+[data-theme="dark"] .hl-root .hlw.on{ background:rgba(255,208,8,.62); box-shadow:0 0 0 3px rgba(255,208,8,.62); }
+[data-theme="dark"] .hl-root .hlw.on2{ background:rgba(255,125,162,.62); box-shadow:0 0 0 3px rgba(255,125,162,.62); }
 .v4intro .hltip{ margin:0 0 6px; font-weight:600; color:var(--title); }
 body.has-hlbar{ padding-bottom:84px; }
 .hlbar{ position:fixed; z-index:50; left:50%; transform:translateX(-50%); bottom:calc(10px + env(safe-area-inset-bottom,0px)); direction:rtl;

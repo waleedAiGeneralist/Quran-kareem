@@ -19,12 +19,12 @@ body.has-hlbar{ padding-bottom:84px; }
 /* word boxes on the scan */
 .pg svg g.qwhl{ mix-blend-mode:multiply; pointer-events:none; }
 .pg svg g.qwhl rect{ stroke:none; }
-.pg svg g.qwhl rect.qw1{ fill:rgba(255,226,80,.42); }   /* v6.3: paler / lower alpha so letters stay readable */
-.pg svg g.qwhl rect.qw2{ fill:rgba(255,170,200,.42); }   /* v6.3 */
+.pg svg g.qwhl rect.qw1{ fill:rgba(255,210,32,.63); }   /* v6.4: mid-strength, readable and clearly visible */
+.pg svg g.qwhl rect.qw2{ fill:rgba(255,125,175,.62); }   /* v6.4 */
 /* v5.9: the border is a separate copy on top, masked by the scan's own ink (parahl.js) so it never crosses a letter or its tashkeel */
-.pg svg g.qwhl rect.qwedge{ fill:none; stroke-width:1.5; vector-effect:non-scaling-stroke; }   /* a thin 1.5px line on every screen size */
-.pg svg g.qwhl rect.qwedge.qw1{ stroke:#b45309; }
-.pg svg g.qwhl rect.qwedge.qw2{ stroke:#be123c; }
+.pg svg g.qwhl rect.qwedge{ fill:none; stroke-width:2; vector-effect:non-scaling-stroke; }   /* 2px line on every screen size */
+.pg svg g.qwhl rect.qwedge.qw1{ stroke:#9a3f07; }
+.pg svg g.qwhl rect.qwedge.qw2{ stroke:#a60f36; }
 body.qwhl-on .pg{ cursor:pointer; }
 /* keep the floating controls clear of the toolbar */
 body.has-hlbar #toast{ bottom:calc(84px + env(safe-area-inset-bottom,0px)); }

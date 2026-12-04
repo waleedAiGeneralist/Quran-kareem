@@ -13,24 +13,24 @@ const pgLabel = p => PAGES[p].cover ? T("cover") : T("page_n", { n:ud(PAGES[p].p
 /* ---------- رنگوں کی فہرستیں: [نام, اندرونی رنگ, نمونہ/کنارہ] ---------- */
 const AYAH_C = [
   ["ہر آیت کا اپنا رنگ", null, null],
-  ["پیلا",   "rgba(255,228,80,.40)", "#ffd600"], ["سبز",    "rgba(130,205,140,.38)", "#4caf50"],
-  ["سرخ",    "rgba(255,130,120,.36)", "#f44336"], ["نیلا",   "rgba(130,175,255,.36)", "#4285f4"],
-  ["نارنجی", "rgba(255,185,90,.38)", "#ff9800"], ["جامنی",  "rgba(200,150,225,.38)", "#9c27b0"],
+  ["پیلا",   "rgba(255,210,24,.62)", "#ffd600"], ["سبز",    "rgba(85,185,95,.60)", "#4caf50"],
+  ["سرخ",    "rgba(244,80,75,.58)", "#f44336"], ["نیلا",   "rgba(80,145,248,.58)", "#4285f4"],
+  ["نارنجی", "rgba(255,155,20,.60)", "#ff9800"], ["جامنی",  "rgba(165,70,195,.58)", "#9c27b0"],
   ["بغیر رنگ (صرف کنارہ)", "rgba(0,0,0,0)", ""]
 ];
 const RING_C = [
   ["خودکار", null], ["سرخ", "#c62828"], ["سیاہ", "#111111"], ["نیلا", "#1565c0"], ["سبز", "#2e7d32"], ["سفید", "#ffffff"]
 ];
 const CUR_C = [
-  ["پیلا",   "rgba(255,228,80,.42)", "#a16207", "#facc15"], ["سبز", "rgba(130,205,140,.40)", "#1b5e20", "#4caf50"],
-  ["نیلا",   "rgba(130,175,255,.38)", "#0d47a1", "#4285f4"], ["نارنجی", "rgba(255,185,90,.40)", "#a85b00", "#ff9800"],
-  ["گلابی",  "rgba(255,155,195,.40)", "#880e4f", "#ec407a"]
+  ["پیلا",   "rgba(255,210,32,.63)", "#a16207", "#facc15"], ["سبز", "rgba(85,185,95,.62)", "#1b5e20", "#4caf50"],
+  ["نیلا",   "rgba(80,145,248,.60)", "#0d47a1", "#4285f4"], ["نارنجی", "rgba(255,155,20,.62)", "#a85b00", "#ff9800"],
+  ["گلابی",  "rgba(240,120,175,.62)", "#880e4f", "#ec407a"]
 ];
 const BAD_C = [
-  ["سرخ",    "rgba(255,130,120,.45)", "#991b1b", "#ef4444"], ["جامنی", "rgba(200,150,230,.42)", "#4c1d95", "#9333ea"],
-  ["نارنجی", "rgba(255,165,90,.45)", "#9a3412", "#f97316"], ["سیاہ",  "rgba(30,30,30,.28)",    "#000000", "#222222"]
+  ["سرخ",    "rgba(240,85,80,.64)", "#991b1b", "#ef4444"], ["جامنی", "rgba(160,80,225,.62)", "#4c1d95", "#9333ea"],
+  ["نارنجی", "rgba(249,125,30,.64)", "#9a3412", "#f97316"], ["سیاہ",  "rgba(30,30,30,.48)",    "#000000", "#222222"]
 ];
-const CFG = { ayah:0, ring:0, cur:0, bad:0, alpha:42 };
+const CFG = { ayah:0, ring:0, cur:0, bad:0, alpha:52 };
 try { const c = JSON.parse(localStorage.getItem(KEY) || "null");
   if (c) { ["ayah","ring","cur","bad","alpha"].forEach(k => { if (typeof c[k] === "number") CFG[k] = c[k]; });
            if (!AYAH_C[CFG.ayah]) CFG.ayah = 0; if (!RING_C[CFG.ring]) CFG.ring = 0; if (!CUR_C[CFG.cur]) CFG.cur = 0; if (!BAD_C[CFG.bad]) CFG.bad = 0; } } catch(e) {}
@@ -77,7 +77,7 @@ function tokenize(){
     });
   });
   if (!cur.toks.length) ayahs.pop();
-  ayahs.forEach((a,i) => { a.hue = (i * 137.508) % 360; a.sat = 58; a.light = (i % 2) ? 76 : 84; });  // v6.3: lighter ayah tints
+  ayahs.forEach((a,i) => { a.hue = (i * 137.508) % 360; a.sat = 70; a.light = (i % 2) ? 68 : 76; });  // v6.4: mid-strength ayah tints
 }
 
 /* ---------- ڈرائنگ ---------- */
@@ -159,7 +159,7 @@ function drawHighlight(){
   const cur = CUR_C[CFG.cur], bad = BAD_C[CFG.bad];
   if (S.mode === "ayah" && S.ayah !== null) {
     const a = ayahs[S.ayah], F = AYAH_C[CFG.ayah], R = RING_C[CFG.ring];
-    const fill = F[1] === null ? col(a, 76, .40) : F[1];  // v6.3: was lightness 52 / alpha .85, which hid the letters
+    const fill = F[1] === null ? col(a, 66, 0.62) : F[1];  // v6.4: mid-strength (v6.2 was 52/.85, v6.3 was 76/.40)
     const stroke = R[1] === null ? col(a, 30, 1) : R[1];
     segments(a).forEach(s => el("rect", { x:s.x0-4, y:s.y0+2, width:s.x1-s.x0+8, height:s.y1-s.y0-4, rx:8, fill, stroke, "stroke-width":2.8 }, gOf(s.p)));
   }
@@ -171,7 +171,7 @@ function drawHighlight(){
     const t = tokens[words[S.pos]];
     if (S.lock !== null) word(t, bad[1], bad[2], "pulse"); else word(t, cur[1], cur[2]);
   }
-  if (S.flash !== null) word(tokens[S.flash], "rgba(90,210,130,.45)", "#166534");
+  if (S.flash !== null) word(tokens[S.flash], "rgba(45,200,105,.62)", "#166534");
 }
 
 /* ---------- حالت کی پٹی ---------- */
